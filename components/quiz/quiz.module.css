@@ -1,0 +1,40 @@
+.layout { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 24px; align-items: start; min-width: 0; }
+.questions { display: grid; gap: 8px; }
+.questions button { display: flex; align-items: flex-start; gap: 12px; text-align: left; width: 100%; min-height: 64px; padding: 14px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--text-2); font: inherit; cursor: pointer; }
+.questions button:hover { background: var(--surface-subtle); }
+.questions button[aria-current="step"] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.questions button:disabled { cursor: wait; }
+.questions small { display: block; margin-top: 4px; color: var(--text-3); font-size: 12px; }
+.number { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px; background: var(--surface-subtle); font-variant-numeric: tabular-nums; }
+.question[hidden] { display: none; }
+.question { min-width: 0; display: grid; gap: 16px; }
+.question h2 { margin: 14px 0 8px; }
+.field { display: grid; gap: 8px; margin-top: 20px; }
+.field label { font-size: 14px; font-weight: 600; }
+.field textarea { width: 100%; min-height: 190px; resize: vertical; padding: 14px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; font-size: 14px; line-height: 1.75; color: var(--text); background: var(--surface); }
+.field textarea:focus-visible, .questions button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.field textarea[aria-invalid="true"] { border-color: var(--red); }
+.fieldError { color: var(--red); font-size: 13px; margin: 0; }
+.consent { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; font-size: 13px; line-height: 1.7; cursor: pointer; min-height: 44px; }
+.consent input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
+.progress { width: 100%; height: 7px; border: 0; border-radius: 4px; overflow: hidden; appearance: none; margin-top: 12px; background: var(--line); }
+.progress::-webkit-progress-bar { background: var(--line); }
+.progress::-webkit-progress-value { background: var(--primary); }
+.progress::-moz-progress-bar { background: var(--primary); }
+.timer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--text-2); font-size: 13px; }
+.timer output { font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font: inherit; font-size: 14px; line-height: 1.75; margin: 12px 0; }
+.feedback { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 20px; }
+.dimensions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0; gap: 16px; }
+.dimensions p { margin: 6px 0 0; color: var(--text-2); font-size: 13px; }
+.reference { margin: 16px 0; padding-left: 20px; color: var(--text-2); font-size: 14px; line-height: 1.8; }
+.followup { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 20px; }
+.followup summary { cursor: pointer; padding: 10px 0; min-height: 44px; font-weight: 600; }
+.success { border-left: 3px solid var(--teal); background: var(--teal-soft); padding: 16px 20px; border-radius: 8px; }
+.success h2 { margin: 0 0 8px; font-size: 18px; }
+.success p { margin: 0; font-size: 14px; line-height: 1.7; }
+.saved { color: var(--teal); font-size: 13px; min-height: 20px; }
+@media (max-width: 1100px) { .layout { grid-template-columns: minmax(160px, 200px) minmax(0, 1fr); gap: 16px; } .dimensions { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .field textarea { min-height: 180px; } .timer { width: 100%; } }
+@media (max-width: 420px) { .questions { grid-template-columns: minmax(0, 1fr); } }

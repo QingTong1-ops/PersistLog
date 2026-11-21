@@ -85,6 +85,7 @@ export function RoutesView({ demoState }: { demoState?: string }) {
         description={loading ? "正在读取路线、阶段和任务…" : "按阶段和周组织任务，持续跟踪路线进度。"}
         side={
           <>
+            <Link className="btn btn--secondary btn--sm" href="/routes/generate">路线生成（待开放）</Link>
             <Button variant="secondary" size="sm" onClick={() => setNewRouteOpen(true)}>
               <Plus className="icon" aria-hidden="true" />
               新建路线

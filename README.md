@@ -1,6 +1,6 @@
 # 恒序 persistLog · Frontend
 
-**当前状态**：P1 保留现有实现；P2 代码提交、评审与看板已完成 Mock 页面工程化，Live 接口待接入；P3 尚未开始。视觉遵循 `docs/frontend-design-guidelines.md`。
+**当前状态**：P1 保留现有实现；P2 代码提交、评审与看板已完成 Mock 页面工程化；P3 已推进至 P3-03，每日提问 Mock 可预览，其余模块待后续检查点。P2/P3 Live 接口仍待接入。视觉遵循 `docs/frontend-design-guidelines.md`。
 
 **技术栈**：Next.js 16（App Router）+ React 19 + TypeScript；当前工程仍通过 `uwp_components` 承载旧版视觉适配
 
@@ -57,7 +57,7 @@ pnpm dev:live
 
 | 命令 | 作用 |
 | --- | --- |
-| `pnpm dev:mock` | 全项目演示模式；P1/P2 本地适配器，P3 后续沿用同一选择 |
+| `pnpm dev:mock` | 全项目演示模式；P1/P2 和 P3 每日提问使用本地适配器 |
 | `pnpm dev:live` / `pnpm dev` | 全项目真实接口模式 |
 | `pnpm build:mock` | 构建演示版本到 `.next/mock` |
 | `pnpm build:live` / `pnpm build` | 构建真实接口版本到 `.next/live` |
@@ -71,6 +71,8 @@ pnpm dev:live
 | `pnpm test:modes:dev` | 实际启动两种 dev 模式并检查登录页；测试仅结束自己创建的服务 |
 | `pnpm test:p2` | P2 字段校验、草稿、快照、评审/重试、评分空值与统计测试 |
 | `pnpm test:p2:browser` | P2 无头浏览器流程和响应式验收，准备方式见下方验收文档 |
+| `pnpm test:p3` | P3 提问会话、草稿/回答/追问、计时、冲突与数据边界测试 |
+| `pnpm test:p3:browser` | P3 首批无头浏览器主链、响应式、Mock/Live 边界验收 |
 
 命令使用**英文冒号**。跨平台 Node 启动器 `scripts/run-mode.mjs` 注入 `NEXT_PUBLIC_DATA_SOURCE=mock|live`，无需改 `.env.local`，不接受页面 URL 参数切换模式。命令选择优先于继承的环境变量；不要直接用 `next dev/start` 绕过入口。
 
@@ -113,6 +115,10 @@ pnpm dev:live
 | `/practice` | P2 代码练习 / 分页提交历史 | Mock 已实现；Live 待接入 |
 | `/practice/new` | P2 代码文件、自测、草稿与提交 | Mock 已实现；不执行或上传代码 |
 | `/practice/[id]` | P2 独立评审 / 证据 / 改进 / 追问 / 历史 | Mock 异步演示；Live 待接入 |
+| `/quiz` | P3 每日提问 / 草稿 / 反馈 / 追问 / 计时 / 回顾 | Mock 已实现；Live 待接入 |
+| `/mistakes` | P3 错题与复习 | 仅路由骨架，P3-04/06 待开发 |
+| `/settings/review` | P3 复习设置 | 已接入设置 tab，P3-05 交互待开发 |
+| `/routes/generate` | P3 诊断与路线生成 | 静态路由骨架，不误识别为路线 ID；P3-07/08 待开发 |
 
 ### P2 预览路径
 
@@ -122,7 +128,13 @@ pnpm dev:live
 
 P2 真实端点、AI 调用与后端授权本轮均留空，接口模型清单见 `docs/p2-contract-matrix.md`；浏览器验证与复现见 `docs/p2-mock-acceptance.md`。
 
-上表 P1 行描述既有 Live 接入范围；P2 行明确区分 Mock 与待接入状态。旧 `?state=` 入口不再作为数据模式/业务状态切换方式；请在 Mock 中操作任务/导入来预览状态。
+### P3 首批预览路径
+
+`pnpm dev:mock` → `/login` → “每日提问”；窄屏使用“功能目录”。回答可保存草稿、刷新恢复，提交前需单独勾选反馈用途。示例反馈与输入无关，不调用 AI。可展开追问继续回答；可开启/暂停 10 分钟计时，到期不自动提交。完成后可逐题回顾。
+
+P3 演示数据只保存在本标签页，离开/刷新前请保存草稿；全局“重置演示”同时清除 P1/P2/P3。真实数据源仍只由启动/构建命令选择。`/quiz?session=...&question=...` 仅定位业务记录。错题、复习设置和路线生成的入口明确标注待开放，不展示虚构结果。P3 实施范围与测试复现见 `docs/p3-mock-acceptance.md`，下一检查点为 P3-04～06。
+
+上表 P1 行描述既有 Live 接入范围；P2/P3 行明确区分 Mock 与待接入状态。旧 `?state=` 入口不再作为数据模式/业务状态切换方式；请在 Mock 中操作任务/导入来预览状态。
 
 开发环境顶栏「页面地图」用于导航；生产构建默认隐藏，可通过 `NEXT_PUBLIC_SHOW_DEV_NAV=true` 打开。该选项不改变数据源。
 
@@ -251,7 +263,9 @@ Store 从空状态加载所选适配器；Live 网络错误保留错误或已读
 
 ## 6. 验证
 
-最近一次验证（本地后端 8000 + 前端 3000）：
+最新 P3 首批验证（2026-11-21）：lint、双模式 build/typecheck、27 项领域测试、双模式各 18 路由冒烟、P3 与 P2 无头浏览器主链通过。具体范围及未完成项见 `docs/p3-mock-acceptance.md`；没有进行 P3 Live 联调。
+
+以下为历史 P1 联调记录（本地后端 8000 + 前端 3000），不是本轮重跑：
 
 ```bash
 pnpm lint        # 通过
@@ -298,7 +312,7 @@ pnpm build       # 通过
 2. 企微测试发送需要有效 Webhook；`send_time` 已存储但定时调度仍按后端默认时间。
 3. P2 已有可选无头浏览器流程验收；P1 全量真实接口 E2E 和 CI 仍待补充。
 4. 时间戳仍按 UTC 解析（后端当前不带 `Z`）。
-5. P2 已完成 Mock React 页面和主流程验证，但未做真实接口联调；P3 仍只有规划原型。不能把演示评分当作能力结论。
+5. P2 和 P3 每日提问已完成 Mock 页面验证，未做真实接口联调；P3 错题/复习、路线生成、能力证据仍待开发。不能把预置反馈或演示评分当作能力结论。
 
 ---
 
@@ -309,6 +323,7 @@ pnpm build       # 通过
 3. 接真实企微 Webhook 验证测试发送、失败重试、Outbox。
 4. 补生产部署配置：同源反向代理、HTTPS Cookie、CORS 白名单与监控。
 5. 收集 P2 Mock 页面意见，后端契约交付后接入 Live；继续补齐 P1 真实使用记录。
+6. 继续 P3-04～06：错题读取、复习设置、复习会话与今日容量；随后开展路线草案和能力证据。
 
 ---
 
@@ -337,6 +352,8 @@ git branch -vv
 | [docs/p2-contract-matrix.md](docs/p2-contract-matrix.md) | P2 页面与接口能力映射，Live 待接入边界 |
 | [docs/p2-mock-acceptance.md](docs/p2-mock-acceptance.md) | P2 Mock 实现、测试复现、浏览器验证与剩余边界 |
 | [docs/p3-engineering-plan.md](docs/p3-engineering-plan.md) | P3 任务计划与 Mock/Live 接入步骤 |
+| [docs/p3-contract-matrix.md](docs/p3-contract-matrix.md) | P3 五组能力矩阵、后端复核与未定契约 |
+| [docs/p3-mock-acceptance.md](docs/p3-mock-acceptance.md) | P3-01～03 首批实现、测试复现和剩余边界 |
 | [docs/phase1-acceptance.md](docs/phase1-acceptance.md) | Phase 1 验收、回填/预览/加任务证据与上线检查 |
 | [docs/frontend-design-guidelines.md](docs/frontend-design-guidelines.md) | **当前 P1 页面设计协作基准**：视觉、布局、动效、细节与文字内容 |
 | [design/p2p3/README.md](design/p2p3/README.md) | **P2 / P3 规划原型**：页面、主流程、异常状态、数据口径与工程边界 |
@@ -347,4 +364,4 @@ git branch -vv
 ---
 
 **维护者**：恒序 persistLog  
-**最后更新**：2026-11-20
+**最后更新**：2026-11-21

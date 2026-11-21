@@ -12,6 +12,7 @@ import {
   Flag,
   LayoutGrid,
   Map,
+  MessageSquare,
   Route as RouteIcon,
   Settings,
   Target,
@@ -35,6 +36,8 @@ const NAV_LABELS: Record<string, string> = {
   login: "登录",
   onboarding: "首次引导",
   practice: "代码练习",
+  quiz: "每日提问",
+  mistakes: "错题与复习",
 };
 
 function navKeyFromPath(pathname: string) {
@@ -48,7 +51,6 @@ function Sidebar() {
   const pathname = usePathname();
   const active = navKeyFromPath(pathname);
   const { stats, routePercent, routeDone, routeTotal, profile } = useAppStore();
-  const { showToast } = useToast();
 
   return (
     <aside className="sidebar">
@@ -90,21 +92,21 @@ function Sidebar() {
         </div>
 
         <div className="nav-group">
-          <p className="nav-label">后续能力</p>
+          <p className="nav-label">练习与反馈</p>
           <Link className={cn("nav-item", active === "practice" && "is-active")} href="/practice">
             <Code2 className="icon" aria-hidden="true" />
             <span>代码练习</span>
             <span className="nav-tag">P2</span>
           </Link>
-          <button
-            className="nav-item is-locked"
-            type="button"
-            onClick={() => showToast("<strong>错题复习尚未开放。</strong>")}
-          >
+          <Link className={cn("nav-item", active === "quiz" && "is-active")} href="/quiz">
+            <MessageSquare className="icon" aria-hidden="true" />
+            <span>每日提问</span>
+          </Link>
+          <Link className={cn("nav-item", active === "mistakes" && "is-active")} href="/mistakes">
             <BookOpen className="icon" aria-hidden="true" />
             <span>错题复习</span>
             <span className="nav-tag">P3</span>
-          </button>
+          </Link>
         </div>
       </nav>
 
@@ -231,7 +233,7 @@ function Topbar() {
   const { profile, todayDate } = useAppStore();
   const segments = pathname.split("/").filter(Boolean);
   const root = segments[0] ?? "today";
-  const pageLabel = root === "practice" && segments[1] ? segments[1] === "new" ? "提交代码" : "评审详情" : root === "routes" && segments[1] ? "路线详情" : NAV_LABELS[root] ?? "今日";
+  const pageLabel = root === "practice" && segments[1] ? segments[1] === "new" ? "提交代码" : "评审详情" : root === "routes" && segments[1] ? segments[1] === "generate" ? "诊断与路线生成" : "路线详情" : root === "settings" && segments[1] === "review" ? "复习设置" : NAV_LABELS[root] ?? "今日";
   const showDevNav =
     process.env.NODE_ENV === "development" ||
     process.env.NEXT_PUBLIC_SHOW_DEV_NAV === "true";
