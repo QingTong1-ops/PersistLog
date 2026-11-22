@@ -43,6 +43,11 @@ EXPECTED_TABLES = {
     "route_drafts",
     "route_draft_versions",
     "route_draft_adjustments",
+    "quiz_sessions",
+    "quiz_questions",
+    "quiz_answers",
+    "quiz_followups",
+    "mistakes",
 }
 
 
@@ -113,6 +118,16 @@ def test_common_foundation_columns_exist() -> None:
             route_draft_version_columns = {row[0] for row in cursor.fetchall()}
             cursor.execute("SHOW COLUMNS FROM route_draft_adjustments")
             route_adjustment_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM quiz_sessions")
+            quiz_session_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM quiz_questions")
+            quiz_question_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM quiz_answers")
+            quiz_answer_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM quiz_followups")
+            quiz_followup_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM mistakes")
+            mistake_columns = {row[0] for row in cursor.fetchall()}
     finally:
         connection.close()
 
@@ -246,3 +261,58 @@ def test_common_foundation_columns_exist() -> None:
         "new_version",
         "ai_run_id",
     } <= route_adjustment_columns
+    assert {
+        "session_date",
+        "sequence_no",
+        "status",
+        "question_count",
+        "time_limit_seconds",
+        "context_json",
+        "job_id",
+    } <= quiz_session_columns
+    assert {
+        "session_id",
+        "order_no",
+        "question_type",
+        "question_text",
+        "source_type",
+        "source_id",
+        "capability_code",
+        "knowledge_point",
+    } <= quiz_question_columns
+    assert {
+        "question_id",
+        "session_id",
+        "version",
+        "status",
+        "answer_text",
+        "feedback_status",
+        "score",
+        "dimensions_json",
+        "feedback_json",
+        "mistake_id",
+        "job_id",
+        "ai_run_id",
+    } <= quiz_answer_columns
+    assert {
+        "answer_id",
+        "order_no",
+        "question_text",
+        "answer_text",
+        "status",
+        "feedback_status",
+        "score",
+        "feedback_json",
+        "mistake_id",
+        "job_id",
+    } <= quiz_followup_columns
+    assert {
+        "source_type",
+        "source_id",
+        "question_text",
+        "question_type",
+        "knowledge_point",
+        "original_answer",
+        "reference_points_json",
+        "status",
+    } <= mistake_columns

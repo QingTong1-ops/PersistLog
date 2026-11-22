@@ -14,6 +14,13 @@ from app.models.practice import (
     CodeSubmission,
 )
 from app.models.profile import JobTarget, UserConsent, UserProfile
+from app.models.quiz import (
+    Mistake,
+    QuizAnswer,
+    QuizFollowup,
+    QuizQuestion,
+    QuizSession,
+)
 from app.models.route import Route, RouteStage, RouteVersion, RouteWeek, Task
 from app.models.route_generation import (
     RouteDiagnosis,
@@ -61,4 +68,9 @@ __all__ = [
     "RouteDraft",
     "RouteDraftVersion",
     "RouteDraftAdjustment",
+    "QuizSession",
+    "QuizQuestion",
+    "QuizAnswer",
+    "QuizFollowup",
+    "Mistake",
 ]

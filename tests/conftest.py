@@ -35,6 +35,11 @@ def _clean_account_tables() -> None:
     with engine.begin() as connection:
         connection.execute(text("SET FOREIGN_KEY_CHECKS=0"))
         for table in (
+            "mistakes",
+            "quiz_followups",
+            "quiz_answers",
+            "quiz_questions",
+            "quiz_sessions",
             "code_improvements",
             "code_followups",
             "code_evaluations",
