@@ -715,3 +715,115 @@ CREATE TABLE code_followups (
   CONSTRAINT fk_code_followups_evaluation_id_evaluations FOREIGN KEY (evaluation_id) REFERENCES code_evaluations (id) ON DELETE CASCADE,
   CONSTRAINT fk_code_followups_submission_id_submissions FOREIGN KEY (submission_id) REFERENCES code_submissions (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE route_generation_requests (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  job_target_id char(36) NULL,
+  status varchar(32) NOT NULL DEFAULT 'queued',
+  input_json json NOT NULL,
+  summary_json json NULL,
+  job_id char(36) NULL,
+  diagnosis_id char(36) NULL,
+  draft_id char(36) NULL,
+  error_code varchar(64) NULL,
+  error_detail text NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  KEY idx_route_generation_user_created (user_id, created_at),
+  CONSTRAINT fk_route_generation_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_route_generation_job_target_id_targets FOREIGN KEY (job_target_id) REFERENCES job_targets (id) ON DELETE SET NULL,
+  CONSTRAINT fk_route_generation_job_id_jobs FOREIGN KEY (job_id) REFERENCES jobs (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE route_diagnoses (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  request_id char(36) NOT NULL,
+  summary text NULL,
+  existing_strengths_json json NULL,
+  priority_gaps_json json NULL,
+  resume_issues_json json NULL,
+  project_issues_json json NULL,
+  risks_json json NULL,
+  recommendations_json json NULL,
+  basis_json json NULL,
+  needs_more_info_json json NULL,
+  assumptions_json json NULL,
+  warnings_json json NULL,
+  model varchar(100) NULL,
+  ai_run_id char(36) NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_route_diagnosis_request (request_id),
+  KEY idx_route_diagnoses_user_created (user_id, created_at),
+  CONSTRAINT fk_route_diagnoses_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_route_diagnoses_request_id_requests FOREIGN KEY (request_id) REFERENCES route_generation_requests (id) ON DELETE CASCADE,
+  CONSTRAINT fk_route_diagnoses_ai_run_id_ai_runs FOREIGN KEY (ai_run_id) REFERENCES ai_runs (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE route_drafts (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  request_id char(36) NOT NULL,
+  job_target_id char(36) NULL,
+  diagnosis_id char(36) NULL,
+  title varchar(200) NOT NULL,
+  summary text NULL,
+  status varchar(32) NOT NULL DEFAULT 'draft',
+  current_version int NOT NULL DEFAULT 1,
+  structure_json json NOT NULL,
+  input_json json NOT NULL,
+  capacity_json json NOT NULL,
+  issues_json json NULL,
+  confirmed_route_id char(36) NULL,
+  confirmed_at datetime(3) NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_route_draft_request (request_id),
+  KEY idx_route_drafts_user_status (user_id, status, updated_at),
+  CONSTRAINT fk_route_drafts_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_route_drafts_request_id_requests FOREIGN KEY (request_id) REFERENCES route_generation_requests (id) ON DELETE CASCADE,
+  CONSTRAINT fk_route_drafts_job_target_id_targets FOREIGN KEY (job_target_id) REFERENCES job_targets (id) ON DELETE SET NULL,
+  CONSTRAINT fk_route_drafts_confirmed_route_id_routes FOREIGN KEY (confirmed_route_id) REFERENCES routes (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE route_draft_versions (
+  id char(36) NOT NULL,
+  draft_id char(36) NOT NULL,
+  version_no int NOT NULL,
+  structure_json json NOT NULL,
+  input_json json NOT NULL,
+  capacity_json json NOT NULL,
+  issues_json json NULL,
+  adjustment_type varchar(32) NOT NULL DEFAULT 'generated',
+  adjustment_summary text NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_route_draft_version (draft_id, version_no),
+  KEY idx_route_draft_versions_draft_created (draft_id, created_at),
+  CONSTRAINT fk_route_draft_versions_draft_id_drafts FOREIGN KEY (draft_id) REFERENCES route_drafts (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE route_draft_adjustments (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  draft_id char(36) NOT NULL,
+  stage_id char(36) NOT NULL,
+  instruction text NOT NULL,
+  status varchar(32) NOT NULL DEFAULT 'running',
+  old_version int NOT NULL,
+  new_version int NULL,
+  error_code varchar(64) NULL,
+  error_detail text NULL,
+  ai_run_id char(36) NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  KEY idx_route_draft_adjustments_user_created (user_id, created_at),
+  CONSTRAINT fk_route_draft_adjustments_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_route_draft_adjustments_draft_id_drafts FOREIGN KEY (draft_id) REFERENCES route_drafts (id) ON DELETE CASCADE,
+  CONSTRAINT fk_route_draft_adjustments_ai_run_id_ai_runs FOREIGN KEY (ai_run_id) REFERENCES ai_runs (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

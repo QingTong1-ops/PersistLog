@@ -38,6 +38,11 @@ EXPECTED_TABLES = {
     "code_evaluations",
     "code_improvements",
     "code_followups",
+    "route_generation_requests",
+    "route_diagnoses",
+    "route_drafts",
+    "route_draft_versions",
+    "route_draft_adjustments",
 }
 
 
@@ -98,6 +103,16 @@ def test_common_foundation_columns_exist() -> None:
             improvement_columns = {row[0] for row in cursor.fetchall()}
             cursor.execute("SHOW COLUMNS FROM code_followups")
             followup_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM route_generation_requests")
+            generation_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM route_diagnoses")
+            diagnosis_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM route_drafts")
+            route_draft_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM route_draft_versions")
+            route_draft_version_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM route_draft_adjustments")
+            route_adjustment_columns = {row[0] for row in cursor.fetchall()}
     finally:
         connection.close()
 
@@ -188,3 +203,46 @@ def test_common_foundation_columns_exist() -> None:
         "answered_at",
         "version",
     } <= followup_columns
+    assert {
+        "status",
+        "input_json",
+        "summary_json",
+        "job_id",
+        "diagnosis_id",
+        "draft_id",
+    } <= generation_columns
+    assert {
+        "request_id",
+        "summary",
+        "existing_strengths_json",
+        "priority_gaps_json",
+        "basis_json",
+        "needs_more_info_json",
+        "ai_run_id",
+    } <= diagnosis_columns
+    assert {
+        "request_id",
+        "job_target_id",
+        "diagnosis_id",
+        "current_version",
+        "structure_json",
+        "input_json",
+        "capacity_json",
+        "confirmed_route_id",
+    } <= route_draft_columns
+    assert {
+        "draft_id",
+        "version_no",
+        "structure_json",
+        "capacity_json",
+        "adjustment_type",
+    } <= route_draft_version_columns
+    assert {
+        "draft_id",
+        "stage_id",
+        "instruction",
+        "status",
+        "old_version",
+        "new_version",
+        "ai_run_id",
+    } <= route_adjustment_columns

@@ -51,5 +51,6 @@ celery_app.conf.imports = (
     "app.worker.tasks.import_tasks",
     "app.worker.tasks.notification_tasks",
     "app.worker.tasks.code_review_tasks",
+    "app.worker.tasks.route_generation_tasks",
 )
 celery_app.autodiscover_tasks(["app.worker.tasks"])

@@ -1004,6 +1004,547 @@
         }
       }
     },
+    "/api/v1/routes/generate": {
+      "post": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Create Generation",
+        "operationId": "create_generation_api_v1_routes_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteGenerationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteGenerationCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/routes/generations/{request_id}": {
+      "get": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Get Generation",
+        "operationId": "get_generation_api_v1_routes_generations__request_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteGenerationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/generations/{request_id}/retry": {
+      "post": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Retry Generation",
+        "operationId": "retry_generation_api_v1_routes_generations__request_id__retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteGenerationCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/drafts/{draft_id}": {
+      "get": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Get Draft",
+        "operationId": "get_draft_api_v1_routes_drafts__draft_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/drafts/{draft_id}/versions": {
+      "get": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "List Versions",
+        "operationId": "list_versions_api_v1_routes_drafts__draft_id__versions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RouteDraftVersionSummary"
+                  },
+                  "title": "Response List Versions Api V1 Routes Drafts  Draft Id  Versions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/drafts/{draft_id}/preview": {
+      "post": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Preview Draft",
+        "operationId": "preview_draft_api_v1_routes_drafts__draft_id__preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/drafts/{draft_id}/stages/{stage_id}/lock": {
+      "patch": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Lock Stage",
+        "operationId": "lock_stage_api_v1_routes_drafts__draft_id__stages__stage_id__lock_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "stage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Stage Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageLockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDraftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/drafts/{draft_id}/stages/{stage_id}/adjust": {
+      "post": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Adjust Stage",
+        "operationId": "adjust_stage_api_v1_routes_drafts__draft_id__stages__stage_id__adjust_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "stage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Stage Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageAdjustRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDraftAdjustmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/drafts/{draft_id}/validate": {
+      "get": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Validate Draft",
+        "operationId": "validate_draft_api_v1_routes_drafts__draft_id__validate_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteValidateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/routes/drafts/{draft_id}/confirm": {
+      "post": {
+        "tags": [
+          "route-generation"
+        ],
+        "summary": "Confirm Draft",
+        "operationId": "confirm_draft_api_v1_routes_drafts__draft_id__confirm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteConfirmOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/routes": {
       "get": {
         "tags": [
@@ -5111,6 +5652,44 @@
         ],
         "title": "Body_create_import_api_v1_imports_post"
       },
+      "CapacityIssue": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity",
+            "default": "error"
+          },
+          "stage_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "CapacityIssue"
+      },
       "ChannelCreate": {
         "properties": {
           "name": {
@@ -6289,6 +6868,34 @@
         ],
         "title": "DashboardOverview"
       },
+      "DiagnosisBasis": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "target_role",
+              "resume",
+              "project",
+              "dilemma",
+              "assessment"
+            ],
+            "title": "Source"
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Quote"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "quote"
+        ],
+        "title": "DiagnosisBasis"
+      },
       "DistributionBucket": {
         "properties": {
           "key": {
@@ -6379,6 +6986,255 @@
           "timezone"
         ],
         "title": "DistributionResponse"
+      },
+      "DraftStage": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "weight": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Weight",
+            "default": 1.0
+          },
+          "start_week": {
+            "type": "integer",
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Start Week"
+          },
+          "end_week": {
+            "type": "integer",
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "End Week"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/DraftWeek"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Weeks"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "start_week",
+          "end_week",
+          "weeks"
+        ],
+        "title": "DraftStage"
+      },
+      "DraftStructure": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/DraftStage"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Stages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "summary",
+          "stages"
+        ],
+        "title": "DraftStructure"
+      },
+      "DraftTask": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "task_type": {
+            "type": "string",
+            "enum": [
+              "algorithm",
+              "fundamentals",
+              "engineering",
+              "project",
+              "resume",
+              "apply",
+              "review",
+              "interview",
+              "reflection"
+            ],
+            "title": "Task Type"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ],
+            "title": "Priority",
+            "default": "P1"
+          },
+          "estimated_minutes": {
+            "type": "integer",
+            "maximum": 240.0,
+            "minimum": 15.0,
+            "title": "Estimated Minutes"
+          },
+          "day_index": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Day Index"
+          },
+          "deliverable": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Deliverable"
+          },
+          "acceptance_criteria": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Acceptance Criteria"
+          },
+          "capability_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Capability Tags"
+          },
+          "resources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Resources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "task_type",
+          "estimated_minutes",
+          "day_index",
+          "deliverable",
+          "acceptance_criteria"
+        ],
+        "title": "DraftTask"
+      },
+      "DraftWeek": {
+        "properties": {
+          "week_no": {
+            "type": "integer",
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Week No"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "milestone": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Milestone"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/DraftTask"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Tasks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "week_no",
+          "milestone",
+          "tasks"
+        ],
+        "title": "DraftWeek"
       },
       "EvaluationStart": {
         "properties": {
@@ -9275,6 +10131,89 @@
         "type": "object",
         "title": "PreferencesUpdate"
       },
+      "PreviewRequest": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "daily_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 720.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Minutes"
+          },
+          "weeks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 52.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weeks"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "intensity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "standard",
+                  "intense"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intensity"
+          },
+          "focus_areas": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Areas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "PreviewRequest"
+      },
       "PreviewUpdate": {
         "properties": {
           "route": {
@@ -9678,6 +10617,169 @@
         "type": "object",
         "title": "RouteAdjust"
       },
+      "RouteCapacityOut": {
+        "properties": {
+          "weeks": {
+            "type": "integer",
+            "title": "Weeks"
+          },
+          "daily_minutes": {
+            "type": "integer",
+            "title": "Daily Minutes"
+          },
+          "effective_capacity_ratio": {
+            "type": "number",
+            "title": "Effective Capacity Ratio"
+          },
+          "total_capacity_minutes": {
+            "type": "integer",
+            "title": "Total Capacity Minutes"
+          },
+          "total_planned_minutes": {
+            "type": "integer",
+            "title": "Total Planned Minutes"
+          },
+          "remaining_minutes": {
+            "type": "integer",
+            "title": "Remaining Minutes"
+          },
+          "utilization": {
+            "type": "number",
+            "title": "Utilization"
+          },
+          "max_daily_minutes": {
+            "type": "integer",
+            "title": "Max Daily Minutes"
+          },
+          "over_capacity_minutes": {
+            "type": "integer",
+            "title": "Over Capacity Minutes"
+          },
+          "effective_capacity_hours": {
+            "type": "number",
+            "title": "Effective Capacity Hours"
+          },
+          "planned_hours": {
+            "type": "number",
+            "title": "Planned Hours"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_date_conflict": {
+            "type": "boolean",
+            "title": "Target Date Conflict",
+            "default": false
+          },
+          "confirmable": {
+            "type": "boolean",
+            "title": "Confirmable"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "daily_overages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Daily Overages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weeks",
+          "daily_minutes",
+          "effective_capacity_ratio",
+          "total_capacity_minutes",
+          "total_planned_minutes",
+          "remaining_minutes",
+          "utilization",
+          "max_daily_minutes",
+          "over_capacity_minutes",
+          "effective_capacity_hours",
+          "planned_hours",
+          "confirmable"
+        ],
+        "title": "RouteCapacityOut"
+      },
+      "RouteConfirmOut": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "route_id": {
+            "type": "string",
+            "title": "Route Id"
+          },
+          "route_status": {
+            "type": "string",
+            "title": "Route Status"
+          },
+          "source_version": {
+            "type": "integer",
+            "title": "Source Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft_id",
+          "route_id",
+          "route_status",
+          "source_version",
+          "created_at"
+        ],
+        "title": "RouteConfirmOut"
+      },
+      "RouteConfirmRequest": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "confirmation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "RouteConfirmRequest"
+      },
       "RouteCreate": {
         "properties": {
           "job_target_id": {
@@ -9839,6 +10941,585 @@
           "progress"
         ],
         "title": "RouteDetail"
+      },
+      "RouteDiagnosisOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "existing_strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Existing Strengths"
+          },
+          "priority_gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Priority Gaps"
+          },
+          "resume_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Resume Issues"
+          },
+          "project_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Project Issues"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risks"
+          },
+          "recommendations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "basis": {
+            "items": {
+              "$ref": "#/components/schemas/DiagnosisBasis"
+            },
+            "type": "array",
+            "title": "Basis"
+          },
+          "needs_more_info": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needs More Info"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "ai_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Run Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "summary",
+          "created_at"
+        ],
+        "title": "RouteDiagnosisOut"
+      },
+      "RouteDraftAdjustmentOut": {
+        "properties": {
+          "adjustment_id": {
+            "type": "string",
+            "title": "Adjustment Id"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/RouteDraftOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "adjustment_id",
+          "draft"
+        ],
+        "title": "RouteDraftAdjustmentOut"
+      },
+      "RouteDraftOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "diagnosis_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diagnosis Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "input": {
+            "$ref": "#/components/schemas/RouteGenerationInput"
+          },
+          "diagnosis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RouteDiagnosisOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "structure": {
+            "$ref": "#/components/schemas/DraftStructure"
+          },
+          "capacity": {
+            "$ref": "#/components/schemas/RouteCapacityOut"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "confirmable": {
+            "type": "boolean",
+            "title": "Confirmable"
+          },
+          "stage_count": {
+            "type": "integer",
+            "title": "Stage Count"
+          },
+          "week_count": {
+            "type": "integer",
+            "title": "Week Count"
+          },
+          "task_count": {
+            "type": "integer",
+            "title": "Task Count"
+          },
+          "confirmed_route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Route Id"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "examples": [
+                  "2026-10-20T01:02:03.000Z"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "title",
+          "status",
+          "version",
+          "input",
+          "structure",
+          "capacity",
+          "confirmable",
+          "stage_count",
+          "week_count",
+          "task_count",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RouteDraftOut"
+      },
+      "RouteDraftVersionSummary": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "adjustment_type": {
+            "type": "string",
+            "title": "Adjustment Type"
+          },
+          "adjustment_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustment Summary"
+          },
+          "capacity": {
+            "$ref": "#/components/schemas/RouteCapacityOut"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "adjustment_type",
+          "capacity",
+          "created_at"
+        ],
+        "title": "RouteDraftVersionSummary"
+      },
+      "RouteGenerationCreateResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "job_id",
+          "status"
+        ],
+        "title": "RouteGenerationCreateResponse"
+      },
+      "RouteGenerationInput": {
+        "properties": {
+          "job_target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Target Id"
+          },
+          "target_role": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Target Role"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "daily_minutes": {
+            "type": "integer",
+            "maximum": 720.0,
+            "minimum": 30.0,
+            "title": "Daily Minutes",
+            "default": 120
+          },
+          "weeks": {
+            "type": "integer",
+            "maximum": 52.0,
+            "minimum": 1.0,
+            "title": "Weeks",
+            "default": 12
+          },
+          "focus_areas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Focus Areas"
+          },
+          "resume_summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Summary"
+          },
+          "project_summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Summary"
+          },
+          "dilemma": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 3000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dilemma"
+          },
+          "assessment_summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Summary"
+          },
+          "intensity": {
+            "type": "string",
+            "enum": [
+              "light",
+              "standard",
+              "intense"
+            ],
+            "title": "Intensity",
+            "default": "standard"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_role"
+        ],
+        "title": "RouteGenerationInput"
+      },
+      "RouteGenerationOut": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "input_summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Input Summary"
+          },
+          "diagnosis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RouteDiagnosisOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Id"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Detail"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RouteGenerationOut"
       },
       "RouteProgress": {
         "properties": {
@@ -10029,6 +11710,45 @@
         },
         "type": "object",
         "title": "RouteUpdate"
+      },
+      "RouteValidateOut": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "title": "Draft Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "confirmable": {
+            "type": "boolean",
+            "title": "Confirmable"
+          },
+          "capacity": {
+            "$ref": "#/components/schemas/RouteCapacityOut"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "impact_summary": {
+            "type": "string",
+            "title": "Impact Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft_id",
+          "version",
+          "confirmable",
+          "capacity",
+          "impact_summary"
+        ],
+        "title": "RouteValidateOut"
       },
       "RouteVersionDetail": {
         "properties": {
@@ -10270,6 +11990,27 @@
         ],
         "title": "SplitRequest"
       },
+      "StageAdjustRequest": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "instruction": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Instruction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "instruction"
+        ],
+        "title": "StageAdjustRequest"
+      },
       "StageCreate": {
         "properties": {
           "name": {
@@ -10349,6 +12090,25 @@
           "name"
         ],
         "title": "StageCreate"
+      },
+      "StageLockRequest": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "locked"
+        ],
+        "title": "StageLockRequest"
       },
       "StageOut": {
         "properties": {

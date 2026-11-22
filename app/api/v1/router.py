@@ -11,6 +11,7 @@ from app.api.v1 import (
     notifications,
     practice,
     profile,
+    route_generation,
     routes,
     tasks,
     today,
@@ -24,6 +25,7 @@ router.include_router(job_targets.router)
 router.include_router(consents.router)
 router.include_router(imports.router)
 router.include_router(jobs.router)
+router.include_router(route_generation.router)
 router.include_router(routes.router)
 router.include_router(routes.stage_router)
 router.include_router(tasks.router)

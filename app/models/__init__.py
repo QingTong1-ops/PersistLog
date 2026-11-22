@@ -15,6 +15,13 @@ from app.models.practice import (
 )
 from app.models.profile import JobTarget, UserConsent, UserProfile
 from app.models.route import Route, RouteStage, RouteVersion, RouteWeek, Task
+from app.models.route_generation import (
+    RouteDiagnosis,
+    RouteDraft,
+    RouteDraftAdjustment,
+    RouteDraftVersion,
+    RouteGenerationRequest,
+)
 from app.models.system import AiRun, AuditLog, IdempotencyRecord, Job, StoredFile
 from app.models.user import RefreshToken, User
 
@@ -49,4 +56,9 @@ __all__ = [
     "NotificationPreference",
     "NotificationOutbox",
     "AuditLog",
+    "RouteGenerationRequest",
+    "RouteDiagnosis",
+    "RouteDraft",
+    "RouteDraftVersion",
+    "RouteDraftAdjustment",
 ]
