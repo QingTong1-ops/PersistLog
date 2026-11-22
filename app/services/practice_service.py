@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.core.versioning import ensure_version, resolve_expected_version
 from app.models.planning import TaskOccurrence
-from app.models.practice import CodeDraft, CodeSubmission
+from app.models.practice import CodeDraft, CodeImprovement, CodeSubmission
 from app.models.route import Route, RouteStage, RouteWeek, Task
 from app.models.user import User
 from app.schemas.practice import (
@@ -330,11 +330,14 @@ def _submission_summary(submission: CodeSubmission) -> PracticeSubmissionSummary
     return PracticeSubmissionSummary(
         id=submission.id,
         problem_title=submission.problem_title,
+        problem_source=submission.problem_source,
         language=submission.language,
         difficulty=submission.difficulty,
         task_id=submission.task_id,
         code_hash=submission.code_hash,
         line_count=submission.line_count,
+        self_test=_self_test_out(submission.self_test_json),
+        source_submission_id=submission.source_submission_id,
         review_status=submission.review_status,
         evaluation_count=submission.evaluation_count,
         latest_evaluation_id=submission.latest_evaluation_id,
@@ -358,13 +361,10 @@ def _submission_out(
     return PracticeSubmissionOut(
         **_submission_summary(submission).model_dump(),
         draft_id=submission.draft_id,
-        source_submission_id=submission.source_submission_id,
         task_occurrence_id=submission.task_occurrence_id,
-        problem_source=submission.problem_source,
         tags=list(submission.tags_json or []),
         file_name=submission.file_name,
         code_text=submission.code_text,
-        self_test=_self_test_out(submission.self_test_json),
         time_complexity=submission.time_complexity,
         space_complexity=submission.space_complexity,
         approach=submission.approach,
@@ -592,10 +592,48 @@ def _create_submission(
     )
     line_count, code_hash = _code_snapshot(payload.language, payload.code_text)
     file_name = _normalize_file_name(payload.language, payload.file_name)
+
+    explicit_source = getattr(payload, "source_submission_id", None)
+    source_submission_id = explicit_source or (
+        draft.source_submission_id if draft else None
+    )
+    if explicit_source:
+        source = db.scalar(
+            select(CodeSubmission).where(
+                CodeSubmission.id == explicit_source,
+                CodeSubmission.user_id == user.id,
+            )
+        )
+        if source is None:
+            raise AppError(
+                "SUBMISSION_NOT_FOUND",
+                "原提交不存在",
+                status_code=404,
+            )
+
+    improvement_ids = list(getattr(payload, "improvement_ids", []) or [])
+    improvements: list[CodeImprovement] = []
+    if improvement_ids:
+        improvements = list(
+            db.scalars(
+                select(CodeImprovement).where(
+                    CodeImprovement.id.in_(improvement_ids),
+                    CodeImprovement.user_id == user.id,
+                    CodeImprovement.status == "open",
+                )
+            )
+        )
+        if len(improvements) != len(improvement_ids):
+            raise AppError(
+                "IMPROVEMENT_NOT_FOUND",
+                "改进项不存在或已完成",
+                status_code=404,
+            )
+
     submission = CodeSubmission(
         user_id=user.id,
         draft_id=draft.id if draft else None,
-        source_submission_id=draft.source_submission_id if draft else None,
+        source_submission_id=source_submission_id,
         task_id=task_id,
         task_occurrence_id=occurrence_id,
         problem_title=payload.problem_title,
@@ -625,6 +663,8 @@ def _create_submission(
     if draft is not None:
         draft.last_submission_id = submission.id
         draft.version += 1
+    for improvement in improvements:
+        improvement.linked_submission_id = submission.id
     db.commit()
     db.refresh(submission)
 
@@ -709,21 +749,42 @@ def list_submissions(
     offset: int,
     task_id: str | None = None,
     language: str | None = None,
+    review_status: str | None = None,
+    exclude_id: str | None = None,
+    sort: str = "created_at_desc",
 ) -> tuple[list[PracticeSubmissionSummary], int]:
     conditions = [CodeSubmission.user_id == user.id]
     if task_id:
         conditions.append(CodeSubmission.task_id == task_id)
     if language:
         conditions.append(CodeSubmission.language == language)
+    if exclude_id:
+        conditions.append(CodeSubmission.id != exclude_id)
+    status_map = {
+        "pending": ("queued",),
+        "processing": ("running",),
+        "reviewed": ("succeeded",),
+        "not_evaluated": ("not_evaluated",),
+        "failed": ("failed",),
+        "needs_review": ("needs_review",),
+    }
+    if review_status and review_status != "all":
+        mapped = status_map.get(review_status, ())
+        if mapped:
+            conditions.append(CodeSubmission.review_status.in_(mapped))
     total = int(
         db.scalar(select(func.count()).select_from(CodeSubmission).where(*conditions))
         or 0
     )
+    if sort == "created_at_asc":
+        ordering = (CodeSubmission.created_at.asc(), CodeSubmission.id.asc())
+    else:
+        ordering = (CodeSubmission.created_at.desc(), CodeSubmission.id.desc())
     submissions = list(
         db.scalars(
             select(CodeSubmission)
             .where(*conditions)
-            .order_by(CodeSubmission.created_at.desc(), CodeSubmission.id.desc())
+            .order_by(*ordering)
             .offset(offset)
             .limit(limit)
         )

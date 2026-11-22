@@ -11,18 +11,28 @@ from app.schemas.practice import (
     ALLOWED_LANGUAGES,
     CodeEvaluationOut,
     CodeEvaluationSummary,
+    CodeFollowupOut,
+    CodeImprovementOut,
+    CodeImprovementUpdate,
     EvaluationStart,
+    FollowupAnswer,
     PracticeContextOut,
     PracticeDraftCreate,
     PracticeDraftOut,
     PracticeDraftSubmit,
     PracticeDraftSummary,
     PracticeDraftUpdate,
+    PracticeOverviewOut,
     PracticeSubmissionCreate,
     PracticeSubmissionOut,
     PracticeSubmissionSummary,
 )
-from app.services import code_review_service, practice_service
+from app.services import (
+    code_review_service,
+    practice_service,
+    practice_stats_service,
+    practice_tracking_service,
+)
 
 router = APIRouter(prefix="/practice", tags=["practice"])
 
@@ -35,6 +45,15 @@ def get_context(
     occurrence_id: Annotated[str | None, Query()] = None,
 ) -> PracticeContextOut:
     return practice_service.get_context(db, user, task_id, occurrence_id)
+
+
+@router.get("/overview", response_model=PracticeOverviewOut)
+def get_overview(
+    user: CurrentUser,
+    db: DbSession,
+    days: Annotated[int, Query(ge=1, le=90)] = 30,
+) -> PracticeOverviewOut:
+    return practice_stats_service.overview(db, user, days)
 
 
 @router.get("/drafts", response_model=Page[PracticeDraftSummary])
@@ -143,9 +162,24 @@ def list_submissions(
     page: PaginationDep,
     task_id: Annotated[str | None, Query()] = None,
     language: Annotated[str | None, Query()] = None,
+    review_status: Annotated[str | None, Query()] = None,
+    exclude_id: Annotated[str | None, Query()] = None,
+    sort: Annotated[str, Query(pattern="^(created_at_desc|created_at_asc)$")] = (
+        "created_at_desc"
+    ),
 ) -> Page[PracticeSubmissionSummary]:
     if language is not None and language not in ALLOWED_LANGUAGES:
         raise AppError("INVALID_LANGUAGE", "不支持的语言", status_code=422)
+    if review_status is not None and review_status not in {
+        "all",
+        "pending",
+        "processing",
+        "reviewed",
+        "not_evaluated",
+        "failed",
+        "needs_review",
+    }:
+        raise AppError("INVALID_REVIEW_STATUS", "不支持的评审状态", status_code=422)
     items, total = practice_service.list_submissions(
         db,
         user,
@@ -153,6 +187,9 @@ def list_submissions(
         offset=page.offset,
         task_id=task_id,
         language=language,
+        review_status=review_status,
+        exclude_id=exclude_id,
+        sort=sort,
     )
     return Page(
         items=items,
@@ -210,6 +247,77 @@ def list_evaluations(
         total=total,
         limit=page.limit,
         offset=page.offset,
+    )
+
+
+@router.get("/improvements", response_model=Page[CodeImprovementOut])
+def list_improvements(
+    user: CurrentUser,
+    db: DbSession,
+    page: PaginationDep,
+    status: Annotated[str, Query(pattern="^(open|completed|all)$")] = "open",
+) -> Page[CodeImprovementOut]:
+    items, total = practice_tracking_service.list_improvements(
+        db,
+        user,
+        status=status,
+        limit=page.limit,
+        offset=page.offset,
+    )
+    return Page(
+        items=items,
+        total=total,
+        limit=page.limit,
+        offset=page.offset,
+    )
+
+
+@router.patch("/improvements/{improvement_id}", response_model=CodeImprovementOut)
+def update_improvement(
+    user: CurrentUser,
+    db: DbSession,
+    improvement_id: str,
+    payload: CodeImprovementUpdate,
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+) -> CodeImprovementOut:
+    return practice_tracking_service.update_improvement(
+        db,
+        user,
+        improvement_id,
+        payload,
+        if_match=if_match,
+    )
+
+
+@router.get(
+    "/evaluations/{evaluation_id}/followups",
+    response_model=list[CodeFollowupOut],
+)
+def list_followups(
+    user: CurrentUser,
+    db: DbSession,
+    evaluation_id: str,
+) -> list[CodeFollowupOut]:
+    return practice_tracking_service.list_followups(db, user, evaluation_id)
+
+
+@router.post(
+    "/followups/{followup_id}/answer",
+    response_model=CodeFollowupOut,
+)
+def answer_followup(
+    user: CurrentUser,
+    db: DbSession,
+    followup_id: str,
+    payload: FollowupAnswer,
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+) -> CodeFollowupOut:
+    return practice_tracking_service.answer_followup(
+        db,
+        user,
+        followup_id,
+        payload,
+        if_match=if_match,
     )
 
 

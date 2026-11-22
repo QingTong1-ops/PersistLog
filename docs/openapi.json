@@ -2216,6 +2216,56 @@
         }
       }
     },
+    "/api/v1/practice/overview": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "Get Overview",
+        "operationId": "get_overview_api_v1_practice_overview_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeOverviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/practice/drafts": {
       "get": {
         "tags": [
@@ -2638,6 +2688,49 @@
             }
           },
           {
+            "name": "review_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review Status"
+            }
+          },
+          {
+            "name": "exclude_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exclude Id"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(created_at_desc|created_at_asc)$",
+              "default": "created_at_desc",
+              "title": "Sort"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -2827,6 +2920,275 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Page_CodeEvaluationSummary_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/improvements": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "List Improvements",
+        "operationId": "list_improvements_api_v1_practice_improvements_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(open|completed|all)$",
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CodeImprovementOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/improvements/{improvement_id}": {
+      "patch": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "Update Improvement",
+        "operationId": "update_improvement_api_v1_practice_improvements__improvement_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "improvement_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Improvement Id"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeImprovementUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeImprovementOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/evaluations/{evaluation_id}/followups": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "List Followups",
+        "operationId": "list_followups_api_v1_practice_evaluations__evaluation_id__followups_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "evaluation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Evaluation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CodeFollowupOut"
+                  },
+                  "title": "Response List Followups Api V1 Practice Evaluations  Evaluation Id  Followups Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/practice/followups/{followup_id}/answer": {
+      "post": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "Answer Followup",
+        "operationId": "answer_followup_api_v1_practice_followups__followup_id__answer_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "followup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Followup Id"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowupAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeFollowupOut"
                 }
               }
             }
@@ -3916,6 +4278,56 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/dashboard/code-trends": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Code Trends",
+        "operationId": "get_code_trends_api_v1_dashboard_code_trends_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeTrendsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/notification-channels": {
@@ -5227,6 +5639,433 @@
         ],
         "title": "CodeEvaluationSummary"
       },
+      "CodeFollowupOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "evaluation_id": {
+            "type": "string",
+            "title": "Evaluation Id"
+          },
+          "submission_id": {
+            "type": "string",
+            "title": "Submission Id"
+          },
+          "sequence_no": {
+            "type": "integer",
+            "title": "Sequence No"
+          },
+          "problem_title": {
+            "type": "string",
+            "title": "Problem Title"
+          },
+          "order_no": {
+            "type": "integer",
+            "title": "Order No"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "examples": [
+                  "2026-10-20T01:02:03.000Z"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_id",
+          "submission_id",
+          "sequence_no",
+          "problem_title",
+          "order_no",
+          "question",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CodeFollowupOut"
+      },
+      "CodeImprovementOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "evaluation_id": {
+            "type": "string",
+            "title": "Evaluation Id"
+          },
+          "submission_id": {
+            "type": "string",
+            "title": "Submission Id"
+          },
+          "sequence_no": {
+            "type": "integer",
+            "title": "Sequence No"
+          },
+          "problem_title": {
+            "type": "string",
+            "title": "Problem Title"
+          },
+          "submission_created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submission Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          },
+          "order_no": {
+            "type": "integer",
+            "title": "Order No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "how": {
+            "type": "string",
+            "title": "How"
+          },
+          "verify": {
+            "type": "string",
+            "title": "Verify"
+          },
+          "evidence": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "linked_submission_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Submission Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "examples": [
+                  "2026-10-20T01:02:03.000Z"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "evaluation_id",
+          "submission_id",
+          "sequence_no",
+          "problem_title",
+          "submission_created_at",
+          "order_no",
+          "title",
+          "action",
+          "how",
+          "verify",
+          "status",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CodeImprovementOut"
+      },
+      "CodeImprovementUpdate": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "completed"
+            ],
+            "title": "Status"
+          },
+          "linked_submission_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Submission Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "status"
+        ],
+        "title": "CodeImprovementUpdate"
+      },
+      "CodeTrendPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "submission_count": {
+            "type": "integer",
+            "title": "Submission Count"
+          },
+          "scored_submission_count": {
+            "type": "integer",
+            "title": "Scored Submission Count"
+          },
+          "average_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Score"
+          },
+          "highest_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highest Score"
+          },
+          "self_test_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Test Pass Rate"
+          },
+          "average_dimensions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Dimensions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "submission_count",
+          "scored_submission_count"
+        ],
+        "title": "CodeTrendPoint"
+      },
+      "CodeTrendsOut": {
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/PracticeRange"
+          },
+          "submission_count": {
+            "type": "integer",
+            "title": "Submission Count"
+          },
+          "scored_submission_count": {
+            "type": "integer",
+            "title": "Scored Submission Count"
+          },
+          "average_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Score"
+          },
+          "highest_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highest Score"
+          },
+          "self_test_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Test Pass Rate"
+          },
+          "improvement_completed": {
+            "type": "integer",
+            "title": "Improvement Completed"
+          },
+          "improvement_total": {
+            "type": "integer",
+            "title": "Improvement Total"
+          },
+          "improvement_completion_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Improvement Completion Rate"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/CodeTrendPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "recent_submissions": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeSubmissionSummary"
+            },
+            "type": "array",
+            "title": "Recent Submissions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "range",
+          "submission_count",
+          "scored_submission_count",
+          "improvement_completed",
+          "improvement_total"
+        ],
+        "title": "CodeTrendsOut"
+      },
       "CompleteRequest": {
         "properties": {
           "actual_minutes": {
@@ -5573,6 +6412,27 @@
           "status"
         ],
         "title": "EvaluationStart"
+      },
+      "FollowupAnswer": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Answer"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "version"
+        ],
+        "title": "FollowupAnswer"
       },
       "ForecastOut": {
         "properties": {
@@ -6726,6 +7586,41 @@
         ],
         "title": "Page[CodeEvaluationSummary]"
       },
+      "Page_CodeImprovementOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CodeImprovementOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[CodeImprovementOut]"
+      },
       "Page_PracticeDraftSummary_": {
         "properties": {
           "items": {
@@ -7460,6 +8355,146 @@
         ],
         "title": "PracticeDraftUpdate"
       },
+      "PracticeOverviewOut": {
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/PracticeRange"
+          },
+          "next_task": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PracticeTaskContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stats": {
+            "$ref": "#/components/schemas/PracticeStats"
+          },
+          "recent_submissions": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeSubmissionSummary"
+            },
+            "type": "array",
+            "title": "Recent Submissions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "range",
+          "stats"
+        ],
+        "title": "PracticeOverviewOut"
+      },
+      "PracticeRange": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "start_date",
+          "end_date",
+          "timezone"
+        ],
+        "title": "PracticeRange"
+      },
+      "PracticeStats": {
+        "properties": {
+          "submission_count": {
+            "type": "integer",
+            "title": "Submission Count"
+          },
+          "scored_submission_count": {
+            "type": "integer",
+            "title": "Scored Submission Count"
+          },
+          "average_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Score"
+          },
+          "highest_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highest Score"
+          },
+          "self_test_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Test Pass Rate"
+          },
+          "improvement_completed": {
+            "type": "integer",
+            "title": "Improvement Completed"
+          },
+          "improvement_total": {
+            "type": "integer",
+            "title": "Improvement Total"
+          },
+          "improvement_completion_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Improvement Completion Rate"
+          },
+          "pending_improvement_count": {
+            "type": "integer",
+            "title": "Pending Improvement Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "submission_count",
+          "scored_submission_count",
+          "improvement_completed",
+          "improvement_total",
+          "pending_improvement_count"
+        ],
+        "title": "PracticeStats"
+      },
       "PracticeSubmissionCreate": {
         "properties": {
           "problem_title": {
@@ -7595,6 +8630,25 @@
               }
             ],
             "title": "Task Occurrence Id"
+          },
+          "source_submission_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Submission Id"
+          },
+          "improvement_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Improvement Ids"
           }
         },
         "type": "object",
@@ -7616,6 +8670,17 @@
           "problem_title": {
             "type": "string",
             "title": "Problem Title"
+          },
+          "problem_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Source"
           },
           "language": {
             "type": "string",
@@ -7643,6 +8708,27 @@
           "line_count": {
             "type": "integer",
             "title": "Line Count"
+          },
+          "self_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelfTest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_submission_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Submission Id"
           },
           "review_status": {
             "type": "string",
@@ -7717,17 +8803,6 @@
             ],
             "title": "Draft Id"
           },
-          "source_submission_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Submission Id"
-          },
           "task_occurrence_id": {
             "anyOf": [
               {
@@ -7738,17 +8813,6 @@
               }
             ],
             "title": "Task Occurrence Id"
-          },
-          "problem_source": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Problem Source"
           },
           "tags": {
             "items": {
@@ -7764,16 +8828,6 @@
           "code_text": {
             "type": "string",
             "title": "Code Text"
-          },
-          "self_test": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SelfTest"
-              },
-              {
-                "type": "null"
-              }
-            ]
           },
           "time_complexity": {
             "type": "string",
@@ -7853,6 +8907,17 @@
             "type": "string",
             "title": "Problem Title"
           },
+          "problem_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Source"
+          },
           "language": {
             "type": "string",
             "title": "Language"
@@ -7879,6 +8944,27 @@
           "line_count": {
             "type": "integer",
             "title": "Line Count"
+          },
+          "self_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelfTest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_submission_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Submission Id"
           },
           "review_status": {
             "type": "string",

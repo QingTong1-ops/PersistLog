@@ -12,7 +12,8 @@ from app.schemas.dashboard import (
     DistributionResponse,
     TrendResponse,
 )
-from app.services import dashboard_service, planning_service
+from app.schemas.practice import CodeTrendsOut
+from app.services import dashboard_service, planning_service, practice_stats_service
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -56,3 +57,12 @@ def get_distribution(
 @router.get("/forecast", response_model=DashboardForecast)
 def get_forecast(user: CurrentUser, db: DbSession) -> DashboardForecast:
     return dashboard_service.forecast(db, user)
+
+
+@router.get("/code-trends", response_model=CodeTrendsOut)
+def get_code_trends(
+    user: CurrentUser,
+    db: DbSession,
+    days: Annotated[int, Query(ge=1, le=90)] = 30,
+) -> CodeTrendsOut:
+    return practice_stats_service.code_trends(db, user, days)

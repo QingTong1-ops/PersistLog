@@ -36,6 +36,8 @@ EXPECTED_TABLES = {
     "code_drafts",
     "code_submissions",
     "code_evaluations",
+    "code_improvements",
+    "code_followups",
 }
 
 
@@ -92,6 +94,10 @@ def test_common_foundation_columns_exist() -> None:
             submission_columns = {row[0] for row in cursor.fetchall()}
             cursor.execute("SHOW COLUMNS FROM code_evaluations")
             evaluation_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM code_improvements")
+            improvement_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM code_followups")
+            followup_columns = {row[0] for row in cursor.fetchall()}
     finally:
         connection.close()
 
@@ -158,3 +164,27 @@ def test_common_foundation_columns_exist() -> None:
         "ai_run_id",
         "job_id",
     } <= evaluation_columns
+    assert {
+        "evaluation_id",
+        "submission_id",
+        "order_no",
+        "title",
+        "action",
+        "how",
+        "verify",
+        "evidence_json",
+        "status",
+        "linked_submission_id",
+        "version",
+        "completed_at",
+    } <= improvement_columns
+    assert {
+        "evaluation_id",
+        "submission_id",
+        "order_no",
+        "question",
+        "context",
+        "answer",
+        "answered_at",
+        "version",
+    } <= followup_columns

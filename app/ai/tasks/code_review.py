@@ -70,6 +70,15 @@ class CodeEvidence(BaseModel):
     suggestion: str = Field(min_length=1, max_length=1000)
 
 
+class ImprovementEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    file: str = Field(min_length=1, max_length=255)
+    start_line: int = Field(ge=1)
+    end_line: int = Field(ge=1)
+    quote: str = Field(min_length=1, max_length=2000)
+
+
 class CodeImprovement(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -77,6 +86,9 @@ class CodeImprovement(BaseModel):
     action: str = Field(min_length=1, max_length=1000)
     how: str = Field(min_length=1, max_length=1000)
     verify: str = Field(min_length=1, max_length=1000)
+    evidence: list[ImprovementEvidence] = Field(
+        default_factory=list, max_length=3
+    )
 
 
 class CodeFollowup(BaseModel):
@@ -249,6 +261,36 @@ def validate_code_review(
                     dimension="grounding",
                 )
             )
+
+    for improvement in output.improvements:
+        for ref in improvement.evidence:
+            if ref.file.replace("\\", "/").rsplit("/", 1)[-1] != file_name:
+                issues.append(
+                    ValidationIssue(
+                        code="IMPROVEMENT_EVIDENCE_FILE_MISMATCH",
+                        message="改进项证据文件与提交文件不一致",
+                        dimension="grounding",
+                    )
+                )
+                continue
+            if ref.start_line > ref.end_line or ref.end_line > len(lines):
+                issues.append(
+                    ValidationIssue(
+                        code="IMPROVEMENT_EVIDENCE_RANGE_INVALID",
+                        message="改进项证据行号无效",
+                        dimension="grounding",
+                    )
+                )
+                continue
+            segment = "\n".join(lines[ref.start_line - 1 : ref.end_line])
+            if _normalize_whitespace(ref.quote) not in _normalize_whitespace(segment):
+                issues.append(
+                    ValidationIssue(
+                        code="IMPROVEMENT_EVIDENCE_QUOTE_MISMATCH",
+                        message="改进项证据 quote 未出现在指定行",
+                        dimension="grounding",
+                    )
+                )
 
     dimensions = output.dimensions
     scores = [

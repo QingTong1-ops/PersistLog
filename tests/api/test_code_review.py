@@ -63,6 +63,14 @@ def _review_payload(*, evidence: list[dict] | None = None) -> dict[str, Any]:
                 "action": "处理空数组",
                 "how": "在函数入口判断",
                 "verify": "补充空数组自测",
+                "evidence": [
+                    {
+                        "file": "solution.py",
+                        "start_line": 1,
+                        "end_line": 1,
+                        "quote": "def two_sum",
+                    }
+                ],
             }
         ],
         "followups": [

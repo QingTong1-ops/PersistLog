@@ -145,6 +145,94 @@ class CodeSubmission(Base):
     )
 
 
+class CodeImprovement(Base):
+    __tablename__ = "code_improvements"
+    __table_args__ = (
+        UniqueConstraint(
+            "evaluation_id",
+            "order_no",
+            name="uk_code_improvement_order",
+        ),
+        Index(
+            "idx_code_improvements_user_status",
+            "user_id",
+            "status",
+            "updated_at",
+        ),
+        Index("idx_code_improvements_submission", "submission_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    evaluation_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("code_evaluations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    submission_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("code_submissions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    order_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    how: Mapped[str] = mapped_column(Text, nullable=False)
+    verify: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_json: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="open")
+    linked_submission_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class CodeFollowup(Base):
+    __tablename__ = "code_followups"
+    __table_args__ = (
+        UniqueConstraint(
+            "evaluation_id",
+            "order_no",
+            name="uk_code_followup_order",
+        ),
+        Index("idx_code_followups_user_updated", "user_id", "updated_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    evaluation_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("code_evaluations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    submission_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("code_submissions.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    order_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    context: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
 class CodeEvaluation(Base):
     __tablename__ = "code_evaluations"
     __table_args__ = (

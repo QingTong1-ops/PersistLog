@@ -28,7 +28,7 @@ from app.schemas.practice import (
     CodeEvaluationSummary,
     EvaluationStart,
 )
-from app.services import consent_service
+from app.services import consent_service, practice_tracking_service
 
 logger = logging.getLogger(__name__)
 
@@ -217,7 +217,19 @@ def evaluation_summary(evaluation: CodeEvaluation) -> CodeEvaluationSummary:
     )
 
 
-def evaluation_out(evaluation: CodeEvaluation) -> CodeEvaluationOut:
+def evaluation_out(
+    evaluation: CodeEvaluation,
+    db: Session | None = None,
+) -> CodeEvaluationOut:
+    improvements = list(evaluation.improvements_json or [])
+    followups = list(evaluation.followups_json or [])
+    if db is not None:
+        tracked_improvements, tracked_followups = (
+            practice_tracking_service.evaluation_tracking(db, evaluation)
+        )
+        if tracked_improvements is not None:
+            improvements = tracked_improvements
+            followups = tracked_followups or []
     return CodeEvaluationOut(
         **evaluation_summary(evaluation).model_dump(),
         job_id=evaluation.job_id,
@@ -225,8 +237,8 @@ def evaluation_out(evaluation: CodeEvaluation) -> CodeEvaluationOut:
         dimensions=dict(evaluation.dimensions_json or {}),
         evidence=list(evaluation.evidence_json or []),
         strengths=list(evaluation.strengths_json or []),
-        improvements=list(evaluation.improvements_json or []),
-        followups=list(evaluation.followups_json or []),
+        improvements=improvements,
+        followups=followups,
         not_evaluated=list(evaluation.not_evaluated_json or []),
         process_steps=list(evaluation.process_steps_json or []),
         rubric_version=evaluation.rubric_version,
@@ -572,6 +584,12 @@ def process_evaluation(
     evaluation.not_evaluated_json = assessment.not_evaluated
     evaluation.ai_run_id = result.ai_run_id
     evaluation.finished_at = _naive_utcnow()
+    practice_tracking_service.materialize_evaluation(
+        db,
+        evaluation,
+        submission,
+        result.data,
+    )
 
     _set_step(
         job,
@@ -671,4 +689,4 @@ def get_evaluation(
     user: User,
     evaluation_id: str,
 ) -> CodeEvaluationOut:
-    return evaluation_out(_get_evaluation(db, user, evaluation_id))
+    return evaluation_out(_get_evaluation(db, user, evaluation_id), db)

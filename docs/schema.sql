@@ -668,3 +668,50 @@ CREATE TABLE code_evaluations (
   CONSTRAINT fk_code_evaluations_job_id_jobs FOREIGN KEY (job_id) REFERENCES jobs (id) ON DELETE SET NULL,
   CONSTRAINT fk_code_evaluations_ai_run_id_ai_runs FOREIGN KEY (ai_run_id) REFERENCES ai_runs (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE code_improvements (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  evaluation_id char(36) NOT NULL,
+  submission_id char(36) NOT NULL,
+  order_no int NOT NULL,
+  title varchar(200) NOT NULL,
+  action text NOT NULL,
+  how text NOT NULL,
+  verify text NOT NULL,
+  evidence_json json NULL,
+  status varchar(16) NOT NULL DEFAULT 'open',
+  linked_submission_id char(36) NULL,
+  version int NOT NULL DEFAULT 1,
+  completed_at datetime(3) NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_code_improvement_order (evaluation_id, order_no),
+  KEY idx_code_improvements_user_status (user_id, status, updated_at),
+  KEY idx_code_improvements_submission (submission_id),
+  CONSTRAINT fk_code_improvements_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_code_improvements_evaluation_id_evaluations FOREIGN KEY (evaluation_id) REFERENCES code_evaluations (id) ON DELETE CASCADE,
+  CONSTRAINT fk_code_improvements_submission_id_submissions FOREIGN KEY (submission_id) REFERENCES code_submissions (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE code_followups (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  evaluation_id char(36) NOT NULL,
+  submission_id char(36) NOT NULL,
+  order_no int NOT NULL,
+  question text NOT NULL,
+  context text NULL,
+  answer text NULL,
+  answered_at datetime(3) NULL,
+  version int NOT NULL DEFAULT 1,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_code_followup_order (evaluation_id, order_no),
+  KEY idx_code_followups_user_updated (user_id, updated_at),
+  CONSTRAINT fk_code_followups_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_code_followups_evaluation_id_evaluations FOREIGN KEY (evaluation_id) REFERENCES code_evaluations (id) ON DELETE CASCADE,
+  CONSTRAINT fk_code_followups_submission_id_submissions FOREIGN KEY (submission_id) REFERENCES code_submissions (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
