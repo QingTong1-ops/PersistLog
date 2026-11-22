@@ -22,6 +22,8 @@ export function DataSourceIndicator() {
           sessionStorage.removeItem(PRACTICE_STORAGE_KEY);
           const { QUIZ_STORAGE_KEY } = await import('@/lib/quiz/mock');
           sessionStorage.removeItem(QUIZ_STORAGE_KEY);
+          const { REVIEW_STORAGE_KEY } = await import('@/lib/review/mock');
+          sessionStorage.removeItem(REVIEW_STORAGE_KEY);
           for (const key of Object.keys(sessionStorage)) if (key.startsWith('persistlog:mock:review-ui:')) sessionStorage.removeItem(key);
           router.replace("/login");
         } catch { window.alert("无法重置演示存储，请允许此站点会话存储后重试。"); }

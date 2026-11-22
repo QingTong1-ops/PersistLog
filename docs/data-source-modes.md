@@ -42,7 +42,7 @@ P2 已使用 `lib/practice/repository.ts` 的异步接口和 `service.ts` 数据
 
 P2 演示存储键 `persistlog:mock:practice:v1` 按当前演示身份隔离；全局“重置演示”同时清除 P2 草稿、提交和过程摘要偏好。P2 模拟进度、评分与统计由该 Mock 数据源返回，页面不按原型公式生成真实评审。
 
-2026-11-21：P3 每日提问使用 `lib/quiz/repository.ts` / `service.ts`，同样由命令选择数据源。`persistlog:mock:quiz:v1` 保存会话、草稿、原回答/预置反馈、追问、计时和错题来源预留；重置演示会清除。Live 的 `getLiveQuiz()` 抛出 NOT_CONNECTED，不发起请求。错题、复习设置、路线生成目前仅有待开放页面骨架，能力区块尚未开发。首批范围和实测结果见 [P3 Mock 验收](p3-mock-acceptance.md)。
+2026-11-22：P3 每日提问使用 `lib/quiz/repository.ts` / `service.ts`；错题、复习设置与复习会话使用 `lib/review/repository.ts` / `service.ts`，同样由命令选择数据源。`persistlog:mock:quiz:v1` 保存提问会话，`persistlog:mock:review:v1` 保存错题、设置、复习会话和评级历史；重置演示会清除两者。Live 的 `getLiveQuiz()` / `getLiveReview()` 抛出 NOT_CONNECTED，不发起猜测的 P3 请求。路线生成目前仍是待开放页面骨架，能力区块尚未开发。P3-04～06 实测范围见 [P3 复习 Mock 验收](p3-review-mock-acceptance.md)。
 
 统一使用本全局模式，不新增页面路由参数或 P2/P3 环境开关。每个领域保留稳定前端数据接口，Mock 数据与模拟状态变化集中在领域适配器；真实 DTO 与前端模型通过 API 层映射。
 

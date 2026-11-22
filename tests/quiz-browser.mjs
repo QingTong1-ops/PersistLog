@@ -168,11 +168,11 @@ try {
   const directory = page.getByRole('navigation', { name: '窄屏功能入口' });
   for (const href of ['/quiz','/mistakes','/settings/review','/routes/generate']) assert.equal(await directory.locator(`a[href="${href}"]`).count(),1);
   await directory.getByRole('link', { name: '复习设置（待开放）', exact: true }).click();
-  await page.getByRole('heading', { name: '复习设置尚未开放' }).waitFor();
-  assert.equal(await page.getByRole('button', { name: '保存更改', exact: true }).count(),0);
+  await page.getByRole('heading', { name: '复习设置', exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: '保存设置', exact: true }).count(),1);
   await page.goto(base + '/routes/generate'); await page.getByRole('heading', { name: '诊断与路线生成尚未开放' }).waitFor();
   assert.equal(await page.locator('.breadcrumb').textContent(),'工作台/诊断与路线生成');
-  await page.goto(base + '/mistakes'); await page.getByRole('heading', { name: '错题与复习尚未开放' }).waitFor();
+  await page.goto(base + '/mistakes'); await page.getByRole('heading', { name: '错题与复习', exact: true }).waitFor();
   logs.push('12 viewports; desktop second column/fixed sidebar; mobile four-tab nav + all P3 directory entries; reduced motion; explicit scaffold/tab dispatch');
 
   await page.goto(base + '/quiz'); await page.getByRole('heading', { name: '强缓存和协商缓存的区别是什么？' }).waitFor();
