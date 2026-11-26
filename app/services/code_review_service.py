@@ -28,7 +28,7 @@ from app.schemas.practice import (
     CodeEvaluationSummary,
     EvaluationStart,
 )
-from app.services import consent_service, practice_tracking_service
+from app.services import capability_service, consent_service, practice_tracking_service
 
 logger = logging.getLogger(__name__)
 
@@ -590,6 +590,7 @@ def process_evaluation(
         submission,
         result.data,
     )
+    capability_service.record_code_evidence(db, submission, evaluation)
 
     _set_step(
         job,

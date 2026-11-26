@@ -26,6 +26,7 @@ from app.schemas.planning import (
     TodayResponse,
     TodaySummary,
 )
+from app.services import capability_service
 from app.services.import_validation import ALLOWED_TASK_TYPES
 
 
@@ -654,6 +655,12 @@ def complete_occurrence(
     occurrence.completed_at = _naive_utcnow()
     if payload.note is not None:
         occurrence.note = payload.note
+    if payload.note and payload.note.strip():
+        task = db.get(Task, occurrence.task_id)
+        if task is not None:
+            capability_service.record_engineering_evidence(
+                db, occurrence, task, payload.note.strip()
+            )
     db.commit()
     db.refresh(occurrence)
     return OccurrenceOut.model_validate(occurrence)

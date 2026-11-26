@@ -38,7 +38,7 @@ def _questions(target_id: str) -> dict:
                 "hint": "结合你做过的项目",
                 "source_type": "job_target",
                 "source_id": target_id,
-                "capability_code": "backend",
+                "capability_code": "system_design",
                 "knowledge_point": "系统设计",
             }
             for index in range(1, 5)

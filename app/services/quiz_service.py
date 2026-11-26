@@ -41,7 +41,7 @@ from app.schemas.quiz import (
     SubmitAnswerRequest,
     TimerAction,
 )
-from app.services import consent_service, planning_service
+from app.services import capability_service, consent_service, planning_service
 
 logger = logging.getLogger(__name__)
 
@@ -1036,6 +1036,7 @@ def process_answer_feedback(
             data=data,
             feedback=feedback,
         )
+    capability_service.record_quiz_evidence(db, answer, question)
     for index, text in enumerate(data.followups[:2], start=1):
         db.add(
             QuizFollowup(
@@ -1326,6 +1327,11 @@ def process_followup_feedback(
     followup.feedback_json = feedback
     followup.feedback_status = "succeeded"
     followup.ai_run_id = result.ai_run_id
+    question = db.get(QuizQuestion, answer.question_id)
+    if question is not None:
+        capability_service.record_quiz_followup_evidence(
+            db, followup, question, score
+        )
     if score < QUIZ_MISTAKE_THRESHOLD or data.dimensions.accuracy.score < QUIZ_MISTAKE_THRESHOLD:
         followup.mistake_id = _create_mistake(
             db,

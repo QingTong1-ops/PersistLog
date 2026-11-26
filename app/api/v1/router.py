@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1 import (
     audit,
     auth,
+    capability,
     consents,
     dashboard,
     imports,
@@ -34,6 +35,7 @@ router.include_router(tasks.router)
 router.include_router(practice.router)
 router.include_router(quiz.router)
 router.include_router(review.router)
+router.include_router(capability.router)
 router.include_router(today.router)
 router.include_router(dashboard.router)
 router.include_router(notifications.router)

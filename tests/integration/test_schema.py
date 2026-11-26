@@ -54,6 +54,11 @@ EXPECTED_TABLES = {
     "review_sessions",
     "review_session_items",
     "review_attempts",
+    "capability_definitions",
+    "job_capability_requirements",
+    "capability_evidence",
+    "capability_assessments",
+    "capability_snapshots",
 }
 
 
@@ -144,6 +149,16 @@ def test_common_foundation_columns_exist() -> None:
             review_item_columns = {row[0] for row in cursor.fetchall()}
             cursor.execute("SHOW COLUMNS FROM review_attempts")
             review_attempt_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM capability_definitions")
+            capability_definition_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM job_capability_requirements")
+            job_capability_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM capability_evidence")
+            capability_evidence_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM capability_assessments")
+            capability_assessment_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM capability_snapshots")
+            capability_snapshot_columns = {row[0] for row in cursor.fetchall()}
     finally:
         connection.close()
 
@@ -388,3 +403,43 @@ def test_common_foundation_columns_exist() -> None:
         "timezone",
         "scheduled_reason",
     } <= review_attempt_columns
+    assert {"code", "name", "sort_order", "status", "rule_version"} <= capability_definition_columns
+    assert {
+        "job_target_id",
+        "route_id",
+        "route_version",
+        "capability_code",
+        "weight",
+        "target_level",
+    } <= job_capability_columns
+    assert {
+        "capability_code",
+        "source_type",
+        "source_id",
+        "source_version",
+        "score",
+        "base_weight",
+        "occurred_at",
+        "valid",
+        "source_json",
+    } <= capability_evidence_columns
+    assert {
+        "capability_code",
+        "route_id",
+        "score",
+        "confidence",
+        "evidence_count",
+        "assessed",
+        "rule_version",
+        "computed_at",
+    } <= capability_assessment_columns
+    assert {
+        "route_id",
+        "route_version",
+        "readiness",
+        "coverage",
+        "assessed_count",
+        "total_count",
+        "evidence_count",
+        "computed_at",
+    } <= capability_snapshot_columns

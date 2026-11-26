@@ -1077,3 +1077,99 @@ CREATE TABLE review_attempts (
   CONSTRAINT fk_review_attempts_session_id_sessions FOREIGN KEY (session_id) REFERENCES review_sessions (id) ON DELETE CASCADE,
   CONSTRAINT fk_review_attempts_item_id_items FOREIGN KEY (item_id) REFERENCES review_session_items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE capability_definitions (
+  code varchar(64) NOT NULL,
+  name varchar(100) NOT NULL,
+  description text NULL,
+  sort_order int NOT NULL DEFAULT 0,
+  status varchar(16) NOT NULL DEFAULT 'active',
+  rule_version varchar(32) NOT NULL DEFAULT 'capability-v1',
+  PRIMARY KEY (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE job_capability_requirements (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  job_target_id char(36) NOT NULL,
+  route_id char(36) NULL,
+  route_version int NULL,
+  capability_code varchar(64) NOT NULL,
+  weight decimal(6,4) NOT NULL,
+  target_level int NOT NULL DEFAULT 3,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_job_capability (user_id, job_target_id, capability_code),
+  KEY idx_job_capability_target (job_target_id),
+  CONSTRAINT fk_job_capability_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_job_capability_target_id_targets FOREIGN KEY (job_target_id) REFERENCES job_targets (id) ON DELETE CASCADE,
+  CONSTRAINT fk_job_capability_route_id_routes FOREIGN KEY (route_id) REFERENCES routes (id) ON DELETE SET NULL,
+  CONSTRAINT fk_job_capability_code_defs FOREIGN KEY (capability_code) REFERENCES capability_definitions (code) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE capability_evidence (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  capability_code varchar(64) NOT NULL,
+  source_type varchar(32) NOT NULL,
+  source_id char(36) NOT NULL,
+  source_version varchar(64) NOT NULL,
+  summary varchar(500) NOT NULL,
+  score int NOT NULL,
+  base_weight decimal(4,2) NOT NULL,
+  occurred_at datetime(3) NOT NULL,
+  valid tinyint(1) NOT NULL DEFAULT 1,
+  invalid_reason varchar(500) NULL,
+  source_json json NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_capability_evidence_source (user_id, capability_code, source_type, source_id, source_version),
+  KEY idx_capability_evidence_user_cap (user_id, capability_code),
+  KEY idx_capability_evidence_user_time (user_id, occurred_at),
+  CONSTRAINT fk_capability_evidence_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_capability_evidence_code_defs FOREIGN KEY (capability_code) REFERENCES capability_definitions (code) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE capability_assessments (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  capability_code varchar(64) NOT NULL,
+  route_id char(36) NULL,
+  job_target_id char(36) NULL,
+  score decimal(5,2) NULL,
+  confidence decimal(4,3) NOT NULL,
+  evidence_count int NOT NULL,
+  effective_evidence_count int NOT NULL,
+  assessed tinyint(1) NOT NULL,
+  reason varchar(500) NULL,
+  rule_version varchar(32) NOT NULL,
+  inputs_hash char(64) NULL,
+  computed_at datetime(3) NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_capability_assessments_user_time (user_id, computed_at),
+  CONSTRAINT fk_capability_assessments_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_capability_assessments_code_defs FOREIGN KEY (capability_code) REFERENCES capability_definitions (code) ON DELETE RESTRICT,
+  CONSTRAINT fk_capability_assessments_route_id_routes FOREIGN KEY (route_id) REFERENCES routes (id) ON DELETE SET NULL,
+  CONSTRAINT fk_capability_assessments_target_id_targets FOREIGN KEY (job_target_id) REFERENCES job_targets (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE capability_snapshots (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  route_id char(36) NULL,
+  job_target_id char(36) NULL,
+  route_version int NULL,
+  readiness decimal(5,2) NULL,
+  coverage decimal(5,4) NOT NULL,
+  assessed_count int NOT NULL,
+  total_count int NOT NULL,
+  evidence_count int NOT NULL,
+  all_evidence_count int NOT NULL,
+  rule_version varchar(32) NOT NULL,
+  computed_at datetime(3) NOT NULL,
+  snapshot_json json NULL,
+  PRIMARY KEY (id),
+  KEY idx_capability_snapshots_user_time (user_id, computed_at),
+  CONSTRAINT fk_capability_snapshots_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

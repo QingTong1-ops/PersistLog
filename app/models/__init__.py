@@ -1,3 +1,10 @@
+from app.models.capability import (
+    CapabilityAssessment,
+    CapabilityDefinition,
+    CapabilityEvidence,
+    CapabilitySnapshot,
+    JobCapabilityRequirement,
+)
 from app.models.import_plan import ImportBatch, ImportIssue, ImportItem
 from app.models.notification import (
     NotificationChannel,
@@ -87,4 +94,9 @@ __all__ = [
     "ReviewSession",
     "ReviewSessionItem",
     "ReviewAttempt",
+    "CapabilityDefinition",
+    "JobCapabilityRequirement",
+    "CapabilityEvidence",
+    "CapabilityAssessment",
+    "CapabilitySnapshot",
 ]
