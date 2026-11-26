@@ -216,6 +216,14 @@ class Mistake(Base):
         String(32), nullable=False, default="low_score"
     )
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="new")
+    stage: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    state: Mapped[str] = mapped_column(String(16), nullable=False, default="learning")
+    next_due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    last_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    review_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    correct_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    interval_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    estimated_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()
     )

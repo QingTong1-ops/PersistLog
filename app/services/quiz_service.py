@@ -24,6 +24,7 @@ from app.models.quiz import (
     QuizQuestion,
     QuizSession,
 )
+from app.models.review import KnowledgePoint, MistakeKnowledgePoint
 from app.models.route import Task
 from app.models.route_generation import RouteGenerationRequest
 from app.models.system import Job
@@ -917,9 +918,37 @@ def _create_mistake(
         feedback_json=feedback,
         mistake_type="low_score",
         status="new",
+        stage=0,
+        state="learning",
+        next_due_date=_now().date() + timedelta(days=1),
+        interval_version=1,
+        estimated_minutes=5,
     )
     db.add(mistake)
     db.flush()
+    if knowledge_point:
+        normalized = " ".join(knowledge_point.strip().casefold().split())
+        point = db.scalar(
+            select(KnowledgePoint).where(
+                KnowledgePoint.user_id == user_id,
+                KnowledgePoint.normalized_name == normalized,
+            )
+        )
+        if point is None:
+            point = KnowledgePoint(
+                user_id=user_id,
+                name=knowledge_point.strip()[:200],
+                normalized_name=normalized[:200],
+            )
+            db.add(point)
+            db.flush()
+        db.add(
+            MistakeKnowledgePoint(
+                mistake_id=mistake.id,
+                knowledge_point_id=point.id,
+            )
+        )
+        db.flush()
     return mistake.id
 
 

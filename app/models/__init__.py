@@ -21,6 +21,14 @@ from app.models.quiz import (
     QuizQuestion,
     QuizSession,
 )
+from app.models.review import (
+    KnowledgePoint,
+    MistakeKnowledgePoint,
+    ReviewAttempt,
+    ReviewSession,
+    ReviewSessionItem,
+    ReviewSettings,
+)
 from app.models.route import Route, RouteStage, RouteVersion, RouteWeek, Task
 from app.models.route_generation import (
     RouteDiagnosis,
@@ -73,4 +81,10 @@ __all__ = [
     "QuizAnswer",
     "QuizFollowup",
     "Mistake",
+    "KnowledgePoint",
+    "MistakeKnowledgePoint",
+    "ReviewSettings",
+    "ReviewSession",
+    "ReviewSessionItem",
+    "ReviewAttempt",
 ]

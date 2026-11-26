@@ -48,6 +48,12 @@ EXPECTED_TABLES = {
     "quiz_answers",
     "quiz_followups",
     "mistakes",
+    "knowledge_points",
+    "mistake_knowledge_points",
+    "review_settings",
+    "review_sessions",
+    "review_session_items",
+    "review_attempts",
 }
 
 
@@ -128,6 +134,16 @@ def test_common_foundation_columns_exist() -> None:
             quiz_followup_columns = {row[0] for row in cursor.fetchall()}
             cursor.execute("SHOW COLUMNS FROM mistakes")
             mistake_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM knowledge_points")
+            knowledge_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM review_settings")
+            review_settings_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM review_sessions")
+            review_session_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM review_session_items")
+            review_item_columns = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SHOW COLUMNS FROM review_attempts")
+            review_attempt_columns = {row[0] for row in cursor.fetchall()}
     finally:
         connection.close()
 
@@ -315,4 +331,60 @@ def test_common_foundation_columns_exist() -> None:
         "original_answer",
         "reference_points_json",
         "status",
+        "stage",
+        "state",
+        "next_due_date",
+        "review_count",
+        "correct_count",
+        "interval_version",
+        "estimated_minutes",
     } <= mistake_columns
+    assert {
+        "user_id",
+        "name",
+        "normalized_name",
+        "status",
+    } <= knowledge_columns
+    assert {
+        "intervals_json",
+        "daily_limit",
+        "capacity_percent",
+        "due_priority",
+        "version",
+        "is_default",
+    } <= review_settings_columns
+    assert {
+        "session_date",
+        "status",
+        "filter_json",
+        "quota_json",
+        "settings_version",
+        "selected_count",
+        "completed_count",
+    } <= review_session_columns
+    assert {
+        "session_id",
+        "mistake_id",
+        "order_no",
+        "status",
+        "selected_due_date",
+        "revealed_at",
+        "answer_text",
+        "answer_version",
+        "task_id",
+        "task_occurrence_id",
+        "review_attempt_id",
+    } <= review_item_columns
+    assert {
+        "mistake_id",
+        "session_id",
+        "item_id",
+        "result",
+        "old_stage",
+        "new_stage",
+        "old_due_date",
+        "new_due_date",
+        "settings_version",
+        "timezone",
+        "scheduled_reason",
+    } <= review_attempt_columns

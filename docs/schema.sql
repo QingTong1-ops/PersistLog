@@ -952,10 +952,128 @@ CREATE TABLE mistakes (
   feedback_json json NULL,
   mistake_type varchar(32) NOT NULL DEFAULT 'low_score',
   status varchar(16) NOT NULL DEFAULT 'new',
+  stage int NOT NULL DEFAULT 0,
+  state varchar(16) NOT NULL DEFAULT 'learning',
+  next_due_date date NULL,
+  last_reviewed_at datetime(3) NULL,
+  review_count int NOT NULL DEFAULT 0,
+  correct_count int NOT NULL DEFAULT 0,
+  interval_version int NOT NULL DEFAULT 1,
+  estimated_minutes int NOT NULL DEFAULT 5,
   created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
   PRIMARY KEY (id),
   UNIQUE KEY uk_mistake_source (user_id, source_type, source_id),
   KEY idx_mistakes_user_status (user_id, status, created_at),
+  KEY idx_mistakes_user_due (user_id, state, next_due_date),
   CONSTRAINT fk_mistakes_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE knowledge_points (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  name varchar(200) NOT NULL,
+  normalized_name varchar(200) NOT NULL,
+  status varchar(16) NOT NULL DEFAULT 'active',
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_knowledge_user_name (user_id, normalized_name),
+  KEY idx_knowledge_points_user (user_id),
+  CONSTRAINT fk_knowledge_points_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE mistake_knowledge_points (
+  id char(36) NOT NULL,
+  mistake_id char(36) NOT NULL,
+  knowledge_point_id char(36) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_mistake_knowledge (mistake_id, knowledge_point_id),
+  CONSTRAINT fk_mkp_mistake_id_mistakes FOREIGN KEY (mistake_id) REFERENCES mistakes (id) ON DELETE CASCADE,
+  CONSTRAINT fk_mkp_knowledge_point_id_points FOREIGN KEY (knowledge_point_id) REFERENCES knowledge_points (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE review_settings (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  intervals_json json NOT NULL,
+  daily_limit int NOT NULL DEFAULT 10,
+  capacity_percent int NOT NULL DEFAULT 35,
+  due_priority varchar(16) NOT NULL DEFAULT 'due_first',
+  version int NOT NULL DEFAULT 1,
+  is_default tinyint(1) NOT NULL DEFAULT 1,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_review_settings_user (user_id),
+  CONSTRAINT fk_review_settings_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE review_sessions (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  session_date date NOT NULL,
+  status varchar(16) NOT NULL DEFAULT 'active',
+  filter_json json NULL,
+  quota_json json NULL,
+  settings_version int NOT NULL,
+  selected_count int NOT NULL DEFAULT 0,
+  completed_count int NOT NULL DEFAULT 0,
+  started_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  completed_at datetime(3) NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  KEY idx_review_sessions_user_date (user_id, session_date),
+  CONSTRAINT fk_review_sessions_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE review_session_items (
+  id char(36) NOT NULL,
+  session_id char(36) NOT NULL,
+  mistake_id char(36) NOT NULL,
+  order_no int NOT NULL,
+  status varchar(16) NOT NULL DEFAULT 'pending',
+  selected_due_date date NULL,
+  quota_reason varchar(500) NULL,
+  revealed_at datetime(3) NULL,
+  answer_text text NULL,
+  answer_version int NOT NULL DEFAULT 0,
+  draft_saved_at datetime(3) NULL,
+  task_id char(36) NULL,
+  task_occurrence_id char(36) NULL,
+  review_attempt_id char(36) NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_review_session_mistake (session_id, mistake_id),
+  UNIQUE KEY uk_review_item_order (session_id, order_no),
+  CONSTRAINT fk_review_items_session_id_sessions FOREIGN KEY (session_id) REFERENCES review_sessions (id) ON DELETE CASCADE,
+  CONSTRAINT fk_review_items_mistake_id_mistakes FOREIGN KEY (mistake_id) REFERENCES mistakes (id) ON DELETE CASCADE,
+  CONSTRAINT fk_review_items_task_id_tasks FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE SET NULL,
+  CONSTRAINT fk_review_items_occurrence_id_occurrences FOREIGN KEY (task_occurrence_id) REFERENCES task_occurrences (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE review_attempts (
+  id char(36) NOT NULL,
+  user_id char(36) NOT NULL,
+  mistake_id char(36) NOT NULL,
+  session_id char(36) NOT NULL,
+  item_id char(36) NOT NULL,
+  result varchar(16) NOT NULL,
+  old_stage int NOT NULL,
+  new_stage int NOT NULL,
+  old_due_date date NULL,
+  new_due_date date NULL,
+  settings_version int NOT NULL,
+  timezone varchar(64) NOT NULL,
+  scheduled_reason varchar(500) NOT NULL,
+  answer_text text NULL,
+  created_at datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  KEY idx_review_attempts_user_created (user_id, created_at),
+  KEY idx_review_attempts_mistake (mistake_id, created_at),
+  CONSTRAINT fk_review_attempts_user_id_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_review_attempts_mistake_id_mistakes FOREIGN KEY (mistake_id) REFERENCES mistakes (id) ON DELETE CASCADE,
+  CONSTRAINT fk_review_attempts_session_id_sessions FOREIGN KEY (session_id) REFERENCES review_sessions (id) ON DELETE CASCADE,
+  CONSTRAINT fk_review_attempts_item_id_items FOREIGN KEY (item_id) REFERENCES review_session_items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

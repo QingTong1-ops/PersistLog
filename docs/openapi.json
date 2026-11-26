@@ -4538,6 +4538,833 @@
         }
       }
     },
+    "/api/v1/reviews/settings": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Get Settings",
+        "operationId": "get_settings_api_v1_reviews_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSettingsOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Save Settings",
+        "operationId": "save_settings_api_v1_reviews_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reviews/settings/preview": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Preview Settings",
+        "operationId": "preview_settings_api_v1_reviews_settings_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reviews/settings/reset": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Reset Settings",
+        "operationId": "reset_settings_api_v1_reviews_settings_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reviews/overview": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_v1_reviews_overview_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOverviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/sessions": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Start Session",
+        "operationId": "start_session_api_v1_reviews_sessions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_api_v1_reviews_sessions__session_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/sessions/{session_id}/end": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "End Session",
+        "operationId": "end_session_api_v1_reviews_sessions__session_id__end_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/sessions/{session_id}/items/{item_id}/draft": {
+      "put": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Draft Answer",
+        "operationId": "draft_answer_api_v1_reviews_sessions__session_id__items__item_id__draft_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/sessions/{session_id}/items/{item_id}/reveal": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Reveal Item",
+        "operationId": "reveal_item_api_v1_reviews_sessions__session_id__items__item_id__reveal_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewItemOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reviews/sessions/{session_id}/items/{item_id}/result": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Submit Result",
+        "operationId": "submit_result_api_v1_reviews_sessions__session_id__items__item_id__result_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewResultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResultOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mistakes": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "List Mistakes",
+        "operationId": "list_mistakes_api_v1_mistakes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "knowledge_point_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Knowledge Point Id"
+            }
+          },
+          {
+            "name": "question_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Question Type"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "due",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Due"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MistakeListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mistakes/{mistake_id}": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Get Mistake",
+        "operationId": "get_mistake_api_v1_mistakes__mistake_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mistake_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mistake Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MistakeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mistakes/{mistake_id}/history": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Mistake History",
+        "operationId": "mistake_history_api_v1_mistakes__mistake_id__history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mistake_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mistake Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewAttemptOut"
+                  },
+                  "title": "Response Mistake History Api V1 Mistakes  Mistake Id  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/today": {
       "get": {
         "tags": [
@@ -8812,6 +9639,24 @@
         "type": "object",
         "title": "JobTargetUpdate"
       },
+      "KnowledgePointOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "KnowledgePointOut"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -8847,6 +9692,235 @@
           "refresh_token"
         ],
         "title": "LogoutRequest"
+      },
+      "MistakeListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MistakeSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "MistakeListOut"
+      },
+      "MistakeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source_type": {
+            "type": "string",
+            "title": "Source Type"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "question_text": {
+            "type": "string",
+            "title": "Question Text"
+          },
+          "question_type": {
+            "type": "string",
+            "title": "Question Type"
+          },
+          "knowledge_points": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgePointOut"
+            },
+            "type": "array",
+            "title": "Knowledge Points"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "next_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due Date"
+          },
+          "review_count": {
+            "type": "integer",
+            "title": "Review Count"
+          },
+          "correct_count": {
+            "type": "integer",
+            "title": "Correct Count"
+          },
+          "original_answer": {
+            "type": "string",
+            "title": "Original Answer"
+          },
+          "reference_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reference Points"
+          },
+          "feedback": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Feedback"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewAttemptOut"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_type",
+          "source_id",
+          "question_text",
+          "question_type",
+          "stage",
+          "state",
+          "review_count",
+          "correct_count",
+          "original_answer",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MistakeOut"
+      },
+      "MistakeSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source_type": {
+            "type": "string",
+            "title": "Source Type"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "question_text": {
+            "type": "string",
+            "title": "Question Text"
+          },
+          "question_type": {
+            "type": "string",
+            "title": "Question Type"
+          },
+          "knowledge_points": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgePointOut"
+            },
+            "type": "array",
+            "title": "Knowledge Points"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "next_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due Date"
+          },
+          "review_count": {
+            "type": "integer",
+            "title": "Review Count"
+          },
+          "correct_count": {
+            "type": "integer",
+            "title": "Correct Count"
+          },
+          "original_answer_summary": {
+            "type": "string",
+            "title": "Original Answer Summary"
+          },
+          "reference_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reference Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source_type",
+          "source_id",
+          "question_text",
+          "question_type",
+          "stage",
+          "state",
+          "review_count",
+          "correct_count",
+          "original_answer_summary"
+        ],
+        "title": "MistakeSummary"
       },
       "OccurrenceOut": {
         "properties": {
@@ -12062,6 +13136,895 @@
           "password"
         ],
         "title": "RegisterRequest"
+      },
+      "ReviewAttemptOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "old_stage": {
+            "type": "integer",
+            "title": "Old Stage"
+          },
+          "new_stage": {
+            "type": "integer",
+            "title": "New Stage"
+          },
+          "old_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Due Date"
+          },
+          "new_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Due Date"
+          },
+          "settings_version": {
+            "type": "integer",
+            "title": "Settings Version"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "scheduled_reason": {
+            "type": "string",
+            "title": "Scheduled Reason"
+          },
+          "answer_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Text"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "result",
+          "old_stage",
+          "new_stage",
+          "settings_version",
+          "timezone",
+          "scheduled_reason",
+          "created_at"
+        ],
+        "title": "ReviewAttemptOut"
+      },
+      "ReviewAttemptSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "old_stage": {
+            "type": "integer",
+            "title": "Old Stage"
+          },
+          "new_stage": {
+            "type": "integer",
+            "title": "New Stage"
+          },
+          "old_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Due Date"
+          },
+          "new_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Due Date"
+          },
+          "scheduled_reason": {
+            "type": "string",
+            "title": "Scheduled Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "result",
+          "old_stage",
+          "new_stage",
+          "scheduled_reason",
+          "created_at"
+        ],
+        "title": "ReviewAttemptSummary"
+      },
+      "ReviewDraftRequest": {
+        "properties": {
+          "answer_text": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Answer Text"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer_text"
+        ],
+        "title": "ReviewDraftRequest"
+      },
+      "ReviewItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "order_no": {
+            "type": "integer",
+            "title": "Order No"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "mistake": {
+            "$ref": "#/components/schemas/MistakeSummary"
+          },
+          "selected_due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Due Date"
+          },
+          "quota_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quota Reason"
+          },
+          "revealed": {
+            "type": "boolean",
+            "title": "Revealed"
+          },
+          "revealed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "examples": [
+                  "2026-10-20T01:02:03.000Z"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revealed At"
+          },
+          "original_answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Answer"
+          },
+          "reference_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reference Points"
+          },
+          "feedback": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Feedback"
+          },
+          "answer_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Text"
+          },
+          "answer_version": {
+            "type": "integer",
+            "title": "Answer Version"
+          },
+          "draft_saved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "examples": [
+                  "2026-10-20T01:02:03.000Z"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Saved At"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewAttemptSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_submit": {
+            "type": "boolean",
+            "title": "Can Submit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_no",
+          "status",
+          "mistake",
+          "revealed",
+          "answer_version",
+          "can_submit"
+        ],
+        "title": "ReviewItemOut"
+      },
+      "ReviewOverviewOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "due_total": {
+            "type": "integer",
+            "title": "Due Total"
+          },
+          "selectable": {
+            "type": "integer",
+            "title": "Selectable"
+          },
+          "completed": {
+            "type": "integer",
+            "title": "Completed"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/ReviewQuotaOut"
+          },
+          "settings_version": {
+            "type": "integer",
+            "title": "Settings Version"
+          },
+          "intervals": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Intervals"
+          },
+          "active_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "due_total",
+          "selectable",
+          "completed",
+          "remaining",
+          "quota",
+          "settings_version",
+          "intervals"
+        ],
+        "title": "ReviewOverviewOut"
+      },
+      "ReviewPreviewOut": {
+        "properties": {
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewTimelinePoint"
+            },
+            "type": "array",
+            "title": "Timeline"
+          },
+          "projected_daily_limit": {
+            "type": "integer",
+            "title": "Projected Daily Limit"
+          },
+          "projected_capacity_minutes": {
+            "type": "integer",
+            "title": "Projected Capacity Minutes"
+          },
+          "projected_selectable": {
+            "type": "integer",
+            "title": "Projected Selectable"
+          },
+          "affected_mistakes": {
+            "type": "integer",
+            "title": "Affected Mistakes"
+          },
+          "clamped_mistakes": {
+            "type": "integer",
+            "title": "Clamped Mistakes"
+          },
+          "preview_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Preview Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timeline",
+          "projected_daily_limit",
+          "projected_capacity_minutes",
+          "projected_selectable",
+          "affected_mistakes",
+          "clamped_mistakes",
+          "preview_date"
+        ],
+        "title": "ReviewPreviewOut"
+      },
+      "ReviewPreviewRequest": {
+        "properties": {
+          "intervals": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Intervals"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Daily Limit"
+          },
+          "capacity_percent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Capacity Percent"
+          },
+          "due_priority": {
+            "type": "string",
+            "enum": [
+              "due_first",
+              "alternate"
+            ],
+            "title": "Due Priority",
+            "default": "due_first"
+          },
+          "preview_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intervals",
+          "daily_limit",
+          "capacity_percent"
+        ],
+        "title": "ReviewPreviewRequest"
+      },
+      "ReviewQuotaOut": {
+        "properties": {
+          "due_total": {
+            "type": "integer",
+            "title": "Due Total"
+          },
+          "selectable": {
+            "type": "integer",
+            "title": "Selectable"
+          },
+          "deferred": {
+            "type": "integer",
+            "title": "Deferred"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          },
+          "capacity_percent": {
+            "type": "integer",
+            "title": "Capacity Percent"
+          },
+          "available_minutes": {
+            "type": "integer",
+            "title": "Available Minutes"
+          },
+          "capacity_minutes": {
+            "type": "integer",
+            "title": "Capacity Minutes"
+          },
+          "per_question_minutes": {
+            "type": "integer",
+            "title": "Per Question Minutes"
+          },
+          "deferred_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deferred Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "due_total",
+          "selectable",
+          "deferred",
+          "daily_limit",
+          "capacity_percent",
+          "available_minutes",
+          "capacity_minutes",
+          "per_question_minutes"
+        ],
+        "title": "ReviewQuotaOut"
+      },
+      "ReviewResetRequest": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "ReviewResetRequest"
+      },
+      "ReviewResultOut": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/ReviewItemOut"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/ReviewAttemptSummary"
+          },
+          "next_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Item Id"
+          },
+          "completed": {
+            "type": "integer",
+            "title": "Completed"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "attempt",
+          "completed",
+          "total"
+        ],
+        "title": "ReviewResultOut"
+      },
+      "ReviewResultRequest": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "wrong",
+              "unsure",
+              "certain"
+            ],
+            "title": "Result"
+          },
+          "answer_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Text"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 86400.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "title": "ReviewResultRequest"
+      },
+      "ReviewSessionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "session_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Session Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "filter": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Filter"
+          },
+          "settings_version": {
+            "type": "integer",
+            "title": "Settings Version"
+          },
+          "selected_count": {
+            "type": "integer",
+            "title": "Selected Count"
+          },
+          "completed_count": {
+            "type": "integer",
+            "title": "Completed Count"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/ReviewQuotaOut"
+          },
+          "current_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Item Id"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_date",
+          "status",
+          "settings_version",
+          "selected_count",
+          "completed_count",
+          "quota",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ReviewSessionOut"
+      },
+      "ReviewSettingsOut": {
+        "properties": {
+          "intervals": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Intervals"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          },
+          "capacity_percent": {
+            "type": "integer",
+            "title": "Capacity Percent"
+          },
+          "due_priority": {
+            "type": "string",
+            "title": "Due Priority"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          },
+          "affected_mistakes": {
+            "type": "integer",
+            "title": "Affected Mistakes",
+            "default": 0
+          },
+          "clamped_mistakes": {
+            "type": "integer",
+            "title": "Clamped Mistakes",
+            "default": 0
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "examples": [
+              "2026-10-20T01:02:03.000Z"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "intervals",
+          "daily_limit",
+          "capacity_percent",
+          "due_priority",
+          "version",
+          "is_default",
+          "updated_at"
+        ],
+        "title": "ReviewSettingsOut"
+      },
+      "ReviewSettingsUpdate": {
+        "properties": {
+          "intervals": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Intervals"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Daily Limit"
+          },
+          "capacity_percent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Capacity Percent"
+          },
+          "due_priority": {
+            "type": "string",
+            "enum": [
+              "due_first",
+              "alternate"
+            ],
+            "title": "Due Priority",
+            "default": "due_first"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intervals",
+          "daily_limit",
+          "capacity_percent",
+          "version"
+        ],
+        "title": "ReviewSettingsUpdate"
+      },
+      "ReviewStartRequest": {
+        "properties": {
+          "knowledge_point_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Point Id"
+          },
+          "question_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question Type"
+          },
+          "due_only": {
+            "type": "boolean",
+            "title": "Due Only",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "ReviewStartRequest"
+      },
+      "ReviewTimelinePoint": {
+        "properties": {
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "interval_days": {
+            "type": "integer",
+            "title": "Interval Days"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "interval_days",
+          "label"
+        ],
+        "title": "ReviewTimelinePoint"
       },
       "RouteAdjust": {
         "properties": {

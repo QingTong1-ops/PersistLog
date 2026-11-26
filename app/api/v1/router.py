@@ -12,6 +12,7 @@ from app.api.v1 import (
     practice,
     profile,
     quiz,
+    review,
     route_generation,
     routes,
     tasks,
@@ -32,6 +33,7 @@ router.include_router(routes.stage_router)
 router.include_router(tasks.router)
 router.include_router(practice.router)
 router.include_router(quiz.router)
+router.include_router(review.router)
 router.include_router(today.router)
 router.include_router(dashboard.router)
 router.include_router(notifications.router)
