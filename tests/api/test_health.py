@@ -8,6 +8,9 @@ def test_health(client: TestClient) -> None:
     assert body["status"] == "ok"
     assert body["env"] == "test"
     assert response.headers["X-Request-ID"]
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "no-referrer"
 
 
 def test_ping(client: TestClient) -> None:

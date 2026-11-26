@@ -73,7 +73,7 @@ Redis 仅用于本地开发：只绑定 `127.0.0.1`、无密码，不要暴露�
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-测试使用 `persistlog_test`，每个 API 测试前后清表；上传文件写入 `storage_test/`；测试强制 AI 使用 Stub、通知使用 Logging Provider，不访问外网。当前为 **194 passed**。
+测试使用 `persistlog_test`，每个 API 测试前后清表；上传文件写入 `storage_test/`；测试强制 AI 使用 Stub、通知使用 Logging Provider，不访问外网。当前为 **196 passed**。
 
 ## 数据库
 
@@ -139,4 +139,4 @@ $mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
 
 ## 当前阶段
 
-Phase 1 后端 M1–M8 + W0 已完成，并完成真实 DeepSeek、企业微信 Webhook、Redis/Celery 链路验证与前端联调修复。P2 已完成 **M1/M2/M3**；P3 **M4–M7** 已完成（M7 待审查）。P3 硬化 M8 尚未开始。
+Phase 1 后端 M1–M8 + W0 已完成，并完成真实 DeepSeek、企业微信 Webhook、Redis/Celery 链路验证与前端联调修复。P2 已完成 **M1/M2/M3**；P3 **M4–M8** 已完成（M8 待验收）。后端 P3 功能开发告一段落。

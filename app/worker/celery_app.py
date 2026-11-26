@@ -46,6 +46,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.worker.tasks.notification_tasks.send_weekly_summaries",
         "schedule": crontab(day_of_week=0, hour=20, minute=0),
     },
+    "reclaim-stale-jobs": {
+        "task": "app.worker.tasks.maintenance_tasks.reclaim_stale_jobs",
+        "schedule": crontab(minute="*/5"),
+    },
 }
 celery_app.conf.imports = (
     "app.worker.tasks.import_tasks",
@@ -53,5 +57,6 @@ celery_app.conf.imports = (
     "app.worker.tasks.code_review_tasks",
     "app.worker.tasks.route_generation_tasks",
     "app.worker.tasks.quiz_tasks",
+    "app.worker.tasks.maintenance_tasks",
 )
 celery_app.autodiscover_tasks(["app.worker.tasks"])
