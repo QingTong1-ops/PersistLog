@@ -1,15 +1,15 @@
 # P3 页面接入矩阵
 
-核对日期：2026-11-22。前端起点 `6f2ca8a`；本地相邻后端 HEAD `a74f1a1`（完成 P2 M1：代码草稿与不可变提交）。核对 `../persistLog/docs/openapi.json` 及 `app/api/v1/`；未启动或修改后端，不能据此判断线上部署状态。
+核对日期：2026-11-27。前端起点 `6f2ca8a`；本地相邻后端 HEAD `a74f1a1`（完成 P2 M1：代码草稿与不可变提交）。核对 `../persistLog/docs/openapi.json` 及 `app/api/v1/`；未启动或修改后端，不能据此判断线上部署状态。
 
 ## 五组能力
 
 | 能力 | 原型 / 工程入口 | 当前后端证据 | 本轮 / 后续 Mock | Live 闸门 |
 | --- | --- | --- | --- | --- |
-| 每日提问 | `quiz.html` → `/quiz` | 未发现提问会话、回答、反馈、计时接口 | P3-03：今日会话、草稿、不可变回答、反馈/追问、计时、完成回顾 | 业务日期、生成失败恢复、反馈异步状态、回答版本、授权、幂等 |
-| 错题与复习 | `mistakes.html` → `/mistakes` | 未发现错题/复习接口 | P3-04/06：Mock 列表、详情、筛选、分页、回忆、展开、评级、容量边界；Live 待接入 | 去重、到期、配额、阶段、评级幂等、P1 容量事务 |
-| 复习设置 | `review-settings.html` → `/settings/review` | P1 `/settings` 不能当作复习设置接口 | P3-05：Mock 校验、预览、保存、默认恢复、版本冲突；Live 待接入 | 预览/保存版本、旧进度映射、默认值恢复 |
-| 诊断与路线草案 | `route-generate.html` → `/routes/generate` | P1 导入/路线接口不能替代诊断和草案生成 | P3-07/08；本轮仅静态路由骨架 | 授权、异步任务、锁定、容量、版本、确认幂等 |
+| 每日提问 | `quiz.html` → `/quiz` | OpenAPI 已有 quizzes session/question/feedback/timer 路径；前端未做 Live 适配 | P3-03 Mock 已完成 | 业务日期、生成失败恢复、反馈异步状态、回答版本、授权、幂等 |
+| 错题与复习 | `mistakes.html` → `/mistakes` | OpenAPI 已有 mistakes/history 与 reviews overview/session 路径；前端未做 Live 适配 | P3-04/06 Mock 已完成列表、详情、设置、会话、评级和容量边界 | 去重、到期、配额、阶段、评级幂等、P1 容量事务 |
+| 复习设置 | `review-settings.html` → `/settings/review` | OpenAPI 已有 reviews settings/preview/reset；前端未做 Live 适配 | P3-05 Mock 已完成校验、预览、保存、默认恢复、版本冲突 | 预览/保存版本、旧进度映射、默认值恢复 |
+| 诊断与路线草案 | `route-generate.html` → `/routes/generate` | OpenAPI 已有 generation/draft/preview/lock/adjust/validate/confirm 路径；前端未做 Live 适配 | P3-07/08 Mock 已完成输入、异步状态、容量、锁定、局部调整和确认边界 | 授权、异步任务、锁定、容量、版本、确认幂等 |
 | 能力与证据 | `capability.html` → `/dashboard` 独立区块 | P1 执行统计不能替代能力评估 | P3-09；本轮不添加虚构指标卡 | 一致评估版本、来源权限、有效性、覆盖率、空分数 |
 
 现有后端 P2 新增的是 `/practice/context`、草稿 CRUD/提交、提交读取/复制；不能宣称 P2 评审或 P3 已联调。不在本轮顺手切换 P2 数据源。
@@ -18,6 +18,7 @@
 
 - 新增 `lib/quiz/` 的领域模型、异步 repository、Mock 适配器与 Live 空适配器；模型不是后端 DTO，未来在 Live 适配器映射契约，不改页面的数据源选择。
 - 新增 `lib/review/` 的错题/设置/复习会话模型、异步 repository、Mock 适配器与 Live 空适配器；模型不是后端 DTO，正式调度规则不由前端推算。
+- 新增 `lib/route-generation/` 的生成任务/草案/容量/阶段模型、异步 repository、Mock 适配器与 Live 空适配器；OpenAPI 已存在但未映射到前端，不能直接复用 P1 路线接口。
 - 数据源只通过现有启动/构建命令控制；Live 在数据层和页面双重拒绝未开放能力，不调用猜测 URL，不回退演示数据。
 - 每日题只从 repository 渲染，题数不写死在 React。Mock 预置 4 题；测试另覆盖 3/5 题和空会话。
 - Mock 会话按身份与业务日期隔离，使用独立 `sessionStorage`。为了与 P1 演示今日一致，默认跟随 P1 返回的日期与时区；这不是生产跨日规则。定约后使用后端日期/计时校时，不能由浏览器猜测正式日期。

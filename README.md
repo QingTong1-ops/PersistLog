@@ -1,6 +1,6 @@
 # 恒序 persistLog · Frontend
 
-**当前状态**：P1 保留现有实现；P2 代码提交、评审与看板已完成 Mock 页面工程化；P3 已推进至 P3-06，每日提问、错题复习、复习设置和复习会话可用 Mock 预览，其余模块待后续检查点。P2/P3 Live 接口仍待接入。视觉遵循 `docs/frontend-design-guidelines.md`。
+**当前状态**：P1 保留现有实现；P2 代码提交、评审与看板已完成 Mock 页面工程化；P3 已推进至 P3-08，每日提问、错题复习、复习设置、复习会话和路线草案可用 Mock 预览，能力看板与综合收尾待后续检查点。P2/P3 Live 适配仍待完成。视觉遵循 `docs/frontend-design-guidelines.md`。
 
 **技术栈**：Next.js 16（App Router）+ React 19 + TypeScript；当前工程仍通过 `uwp_components` 承载旧版视觉适配
 
@@ -75,6 +75,8 @@ pnpm dev:live
 | `pnpm test:p3:review` | P3 错题、复习设置、评级调度和容量边界测试 |
 | `pnpm test:p3:browser` | P3 首批无头浏览器主链、响应式、Mock/Live 边界验收 |
 | `pnpm test:p3:review:browser` | P3 错题/设置/复习会话浏览器流程与响应式验收 |
+| `pnpm test:p3:route` | P3 路线生成、草案版本、容量、锁定、确认边界测试 |
+| `pnpm test:p3:route:browser` | P3 路线生成浏览器流程与响应式验收 |
 
 命令使用**英文冒号**。跨平台 Node 启动器 `scripts/run-mode.mjs` 注入 `NEXT_PUBLIC_DATA_SOURCE=mock|live`，无需改 `.env.local`，不接受页面 URL 参数切换模式。命令选择优先于继承的环境变量；不要直接用 `next dev/start` 绕过入口。
 
@@ -120,7 +122,7 @@ pnpm dev:live
 | `/quiz` | P3 每日提问 / 草稿 / 反馈 / 追问 / 计时 / 回顾 | Mock 已实现；Live 待接入 |
 | `/mistakes` | P3 错题与复习 | Mock 已实现列表、筛选、详情、复习会话；Live 待接入 |
 | `/settings/review` | P3 复习设置 | Mock 已实现校验、预览、保存、恢复默认；Live 待接入 |
-| `/routes/generate` | P3 诊断与路线生成 | 静态路由骨架，不误识别为路线 ID；P3-07/08 待开发 |
+| `/routes/generate` | P3 诊断与路线生成 | Mock 已实现输入、异步诊断、草案预览、锁定/调整/确认；Live 待接入 |
 
 ### P2 预览路径
 
@@ -134,7 +136,7 @@ P2 真实端点、AI 调用与后端授权本轮均留空，接口模型清单�
 
 `pnpm dev:mock` → `/login` → “每日提问”；窄屏使用“功能目录”。回答可保存草稿、刷新恢复，提交前需单独勾选反馈用途。示例反馈与输入无关，不调用 AI。可展开追问继续回答；可开启/暂停 10 分钟计时，到期不自动提交。完成后可逐题回顾。
 
-P3 演示数据只保存在本标签页，离开/刷新前请保存草稿；全局“重置演示”同时清除 P1/P2/P3。真实数据源仍只由启动/构建命令选择。`/quiz?session=...&question=...`、`/mistakes?session=...` 仅定位业务记录。错题复习、设置和评级均明确标注 Mock，不展示虚构真实调度；路线生成入口仍待开放。P3-01～03 范围见 `docs/p3-mock-acceptance.md`，P3-04～06 见 `docs/p3-review-mock-acceptance.md`，下一检查点为 P3-07～09。
+P3 演示数据只保存在本标签页，离开/刷新前请保存草稿；全局“重置演示”同时清除 P1/P2/P3。真实数据源仍只由启动/构建命令选择。`/quiz?session=...&question=...`、`/mistakes?session=...`、`/routes/generate?request=...` 仅定位业务记录。路线草案确认不激活或覆盖当前路线。P3-01～03 范围见 `docs/p3-mock-acceptance.md`，P3-04～06 见 `docs/p3-review-mock-acceptance.md`，P3-07～08 见 `docs/p3-route-mock-acceptance.md`，下一检查点为 P3-09～10。
 
 上表 P1 行描述既有 Live 接入范围；P2/P3 行明确区分 Mock 与待接入状态。旧 `?state=` 入口不再作为数据模式/业务状态切换方式；请在 Mock 中操作任务/导入来预览状态。
 
@@ -265,7 +267,7 @@ Store 从空状态加载所选适配器；Live 网络错误保留错误或已读
 
 ## 6. 验证
 
-最新 P3 复习检查点验证（2026-11-22）：lint、双模式 build/typecheck、34 项领域测试、双模式各 18 路由冒烟、P3 提问/复习与 P2 无头浏览器主链通过。具体范围及未完成项见 `docs/p3-review-mock-acceptance.md`；没有进行 P3 Live 联调。
+最新 P3 路线检查点验证（2026-11-27）：lint、双模式 build/typecheck、40 项领域测试、双模式各 18 路由冒烟、P3 提问/复习/路线与 P2 无头浏览器主链通过。具体范围及未完成项见 `docs/p3-route-mock-acceptance.md`；没有进行 P3 Live 联调。
 
 以下为历史 P1 联调记录（本地后端 8000 + 前端 3000），不是本轮重跑：
 
@@ -314,7 +316,7 @@ pnpm build       # 通过
 2. 企微测试发送需要有效 Webhook；`send_time` 已存储但定时调度仍按后端默认时间。
 3. P2 已有可选无头浏览器流程验收；P1 全量真实接口 E2E 和 CI 仍待补充。
 4. 时间戳仍按 UTC 解析（后端当前不带 `Z`）。
-5. P2 和 P3-03～06 已完成 Mock 页面验证，未做真实接口联调；P3 路线生成、能力证据仍待开发。不能把预置反馈、演示调度或演示评分当作真实结论。
+5. P2 和 P3-03～08 已完成 Mock 页面验证，未做真实接口联调；P3 能力证据与综合收尾仍待开发。不能把预置反馈、演示调度、演示路线或演示评分当作真实结论。
 
 ---
 
@@ -325,7 +327,7 @@ pnpm build       # 通过
 3. 接真实企微 Webhook 验证测试发送、失败重试、Outbox。
 4. 补生产部署配置：同源反向代理、HTTPS Cookie、CORS 白名单与监控。
 5. 收集 P2 Mock 页面意见，后端契约交付后接入 Live；继续补齐 P1 真实使用记录。
-6. 继续 P3-07～09：诊断/路线草案、能力证据和看板区块；随后进行 P3-10 综合收尾。
+6. 继续 P3-09～10：能力证据看板、真实接口适配和阶段综合收尾。
 
 ---
 
@@ -357,6 +359,7 @@ git branch -vv
 | [docs/p3-contract-matrix.md](docs/p3-contract-matrix.md) | P3 五组能力矩阵、后端复核与未定契约 |
 | [docs/p3-mock-acceptance.md](docs/p3-mock-acceptance.md) | P3-01～03 首批实现、测试复现和剩余边界 |
 | [docs/p3-review-mock-acceptance.md](docs/p3-review-mock-acceptance.md) | P3-04～06 错题、设置、复习会话 Mock 实现与验收 |
+| [docs/p3-route-mock-acceptance.md](docs/p3-route-mock-acceptance.md) | P3-07～08 路线生成/草案 Mock 实现与验收 |
 | [docs/phase1-acceptance.md](docs/phase1-acceptance.md) | Phase 1 验收、回填/预览/加任务证据与上线检查 |
 | [docs/frontend-design-guidelines.md](docs/frontend-design-guidelines.md) | **当前 P1 页面设计协作基准**：视觉、布局、动效、细节与文字内容 |
 | [design/p2p3/README.md](design/p2p3/README.md) | **P2 / P3 规划原型**：页面、主流程、异常状态、数据口径与工程边界 |
@@ -367,4 +370,4 @@ git branch -vv
 ---
 
 **维护者**：恒序 persistLog  
-**最后更新**：2026-11-22
+**最后更新**：2026-11-27

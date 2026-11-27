@@ -170,7 +170,7 @@ try {
   await directory.getByRole('link', { name: '复习设置（待开放）', exact: true }).click();
   await page.getByRole('heading', { name: '复习设置', exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: '保存设置', exact: true }).count(),1);
-  await page.goto(base + '/routes/generate'); await page.getByRole('heading', { name: '诊断与路线生成尚未开放' }).waitFor();
+  await page.goto(base + '/routes/generate'); await page.getByRole('heading', { name: '诊断与路线生成', exact: true }).waitFor();
   assert.equal(await page.locator('.breadcrumb').textContent(),'工作台/诊断与路线生成');
   await page.goto(base + '/mistakes'); await page.getByRole('heading', { name: '错题与复习', exact: true }).waitFor();
   logs.push('12 viewports; desktop second column/fixed sidebar; mobile four-tab nav + all P3 directory entries; reduced motion; explicit scaffold/tab dispatch');

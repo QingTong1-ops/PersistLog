@@ -1,0 +1,47 @@
+.page { display: grid; gap: 20px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; min-width: 0; box-shadow: var(--optimized-shadow); }
+.split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 20px; align-items: start; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.muted { color: var(--text-3); font-size: 13px; line-height: 1.7; }
+.notice { background: var(--primary-soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; color: var(--text-2); font-size: 13px; line-height: 1.7; }
+.warning { background: var(--amber-soft); border-color: var(--amber); }
+.error { background: var(--red-soft); border: 1px solid var(--line); border-radius: 8px; color: var(--red); padding: 12px; line-height: 1.7; }
+.success { background: var(--teal-soft); border-left: 3px solid var(--teal); border-radius: 8px; padding: 16px 20px; }
+.success h2 { margin: 0 0 6px; font-size: 18px; }
+.success p { margin: 0; line-height: 1.7; }
+.formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.field { display: grid; gap: 7px; }
+.fieldFull { grid-column: 1 / -1; }
+.field label { font-size: 13px; font-weight: 600; }
+.field input, .field textarea, .field select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+.field textarea { min-height: 120px; resize: vertical; line-height: 1.7; }
+.field :is(input, textarea, select):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fieldError { color: var(--red); font-size: 13px; margin: 0; }
+.consent { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; line-height: 1.7; font-size: 13px; cursor: pointer; }
+.consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 12px; color: var(--text-3); font-size: 13px; background: var(--surface); }
+.step[data-active="true"] { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.step[data-done="true"] { color: var(--teal); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.stat { padding: 14px; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 8px; }
+.stat strong { display: block; margin-top: 7px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat small { color: var(--text-3); font-size: 12px; }
+.diagnosis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.diagnosisItem { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-subtle); }
+.diagnosisItem strong { display: block; margin-bottom: 6px; }
+.diagnosisItem p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.7; }
+.stage { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+.stage[data-locked="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.stageTitle { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.stageTitle h3 { margin: 0; font-size: 16px; }
+.stageMeta { color: var(--text-3); font-size: 13px; }
+.stage p { margin: 0; color: var(--text-2); line-height: 1.7; font-size: 13px; }
+.confirmGrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); gap: 20px; align-items: start; }
+.checkList { margin: 0; padding-left: 20px; color: var(--text-2); line-height: 1.8; }
+.checkList strong { color: var(--text); }
+.range { width: 100%; }
+@media (max-width: 1000px) { .split, .confirmGrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .formGrid, .diagnosis, .stats { grid-template-columns: minmax(0, 1fr); } .fieldFull { grid-column: auto; } .stepper { grid-template-columns: minmax(0, 1fr); } .card { padding: 20px 16px; } }
