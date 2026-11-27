@@ -42,7 +42,7 @@ P2 已使用 `lib/practice/repository.ts` 的异步接口和 `service.ts` 数据
 
 P2 演示存储键 `persistlog:mock:practice:v1` 按当前演示身份隔离；全局“重置演示”同时清除 P2 草稿、提交和过程摘要偏好。P2 模拟进度、评分与统计由该 Mock 数据源返回，页面不按原型公式生成真实评审。
 
-2026-11-27：P3 每日提问使用 `lib/quiz/repository.ts` / `service.ts`；错题、复习设置与复习会话使用 `lib/review/repository.ts` / `service.ts`；路线生成与草案使用 `lib/route-generation/repository.ts` / `service.ts`，同样由命令选择数据源。`persistlog:mock:quiz:v1`、`persistlog:mock:review:v1`、`persistlog:mock:route-generation:v1` 分别保存本地演示状态；重置演示会清除三者。Live 的 `getLiveQuiz()` / `getLiveReview()` / `getLiveRouteGeneration()` 仍抛出 NOT_CONNECTED，不发起猜测的 P3 请求。后端 OpenAPI 已出现相关路径，但前端 Live 适配和真实联调尚未完成。P3-07～08 实测范围见 [P3 路线 Mock 验收](p3-route-mock-acceptance.md)。
+2026-11-27：P3 每日提问使用 `lib/quiz/repository.ts` / `service.ts`；错题、复习设置与复习会话使用 `lib/review/repository.ts` / `service.ts`；路线生成与草案使用 `lib/route-generation/repository.ts` / `service.ts`；能力证据使用 `lib/capability/repository.ts` / `service.ts`，同样由命令选择数据源。`persistlog:mock:quiz:v1`、`persistlog:mock:review:v1`、`persistlog:mock:route-generation:v1` 分别保存本地演示状态；能力看板 Mock 为只读固定数据，不保存用户评估。重置演示会清除三类会话数据。Live 的 `getLiveQuiz()` / `getLiveReview()` / `getLiveRouteGeneration()` / `getLiveCapability()` 仍抛出 NOT_CONNECTED，不发起猜测的 P3 请求。后端 OpenAPI 已出现相关路径，但前端 Live 适配和真实联调尚未完成。P3-07～08 实测范围见 [P3 路线 Mock 验收](p3-route-mock-acceptance.md)，P3-09 见 [P3 能力 Mock 验收](p3-capability-mock-acceptance.md)。
 
 统一使用本全局模式，不新增页面路由参数或 P2/P3 环境开关。每个领域保留稳定前端数据接口，Mock 数据与模拟状态变化集中在领域适配器；真实 DTO 与前端模型通过 API 层映射。
 
