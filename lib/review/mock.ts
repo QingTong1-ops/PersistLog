@@ -1,5 +1,5 @@
 ﻿import { QUIZ_STORAGE_KEY } from '@/lib/quiz/mock';
-import { ReviewError, type ErrorTypeFilter, type MistakeFilter, type MistakeRecord, type ReviewDetail, type ReviewHistory, type ReviewOverview, type ReviewRating, type ReviewSession, type ReviewSessionItem, type ReviewSettings, type ReviewSettingsInput, type ReviewSnapshot } from './types';
+import { ReviewError, type ErrorTypeFilter, type MistakeFilter, type MistakeRecord, type ReviewDetail, type ReviewHistory, type ReviewOverview, type ReviewRating, type ReviewSession, type ReviewSettings, type ReviewSettingsInput, type ReviewSnapshot } from './types';
 import { DEFAULT_REVIEW_SETTINGS, validateReviewSettings } from './validation';
 
 export const REVIEW_STORAGE_KEY = 'persistlog:mock:review:v1';
@@ -67,9 +67,8 @@ export function createMockReview(storage: Storage, owner: string, context: () =>
     overview(filter: { knowledge: MistakeFilter; errorType: ErrorTypeFilter; page: number }): ReviewOverview {
       const db = read(), allDue = db.mistakes.filter(due), selected = allDue.filter(item => (filter.knowledge === 'all' || item.knowledge === filter.knowledge) && (filter.errorType === 'all' || item.errorType === filter.errorType));
       const page = Math.max(1, filter.page), totalPages = Math.max(1, Math.ceil(selected.length / PAGE_SIZE)), safePage = Math.min(page, totalPages);
-      const activeSession = db.sessions.find(session => session.businessDate === context().businessDate && !session.completedAt);
       const completedToday = db.history.filter(item => item.createdAt.slice(0, 10) === context().businessDate).length;
-      const usedMinutes = db.history.filter(item => item.createdAt.slice(0, 10) === context().businessDate).reduce((sum, item) => sum + 5, 0);
+      const usedMinutes = db.history.filter(item => item.createdAt.slice(0, 10) === context().businessDate).reduce(sum => sum + 5, 0);
       const capacityLimitMinutes = Math.floor(context().capacityMinutes * db.settings.capacityPercent / 100);
       return { items: copy(selected.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)), totalDue: allDue.length, filteredDue: selected.length, completedToday, remainingDue: Math.max(0, allDue.length - completedToday), dailyLimit: db.settings.dailyLimit, capacityMinutes: context().capacityMinutes, capacityLimitMinutes, usedMinutes, page: safePage, pageSize: PAGE_SIZE, totalPages };
     },

@@ -1,13 +1,13 @@
 "use client";
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Button } from '@/components/ui';
 import { IS_MOCK } from '@/lib/config/data-source';
 import { usePracticeResource } from '@/lib/practice/use-resource';
 import { withReview } from '@/lib/review/service';
 import { ReviewError, type ReviewSettings, type ReviewSettingsInput } from '@/lib/review/types';
-import { DEFAULT_REVIEW_SETTINGS, validateReviewSettings } from '@/lib/review/validation';
+import { validateReviewSettings } from '@/lib/review/validation';
 import common from '@/components/learning/learning.module.css';
 import styles from '@/components/review/review.module.css';
 
@@ -15,6 +15,10 @@ const errorText = (cause: unknown) => cause instanceof Error ? cause.message : '
 
 export function ReviewPanel() {
   if (!IS_MOCK) return <section className={styles.card}><h2>复习设置接口待接入</h2><p>当前为 Live 模式，不会读取、预览或保存演示配置。</p><Link href="/mistakes">返回错题库</Link></section>;
+  return <ReviewSettingsResource />;
+}
+
+function ReviewSettingsResource() {
   const load = useCallback((signal: AbortSignal) => withReview(api => api.settings(), signal), []);
   const resource = usePracticeResource(load, undefined, false);
   if (!resource.data) return <section className={styles.card} aria-busy={resource.loading}>{resource.error ? <div className={styles.error} role="alert">{resource.error}<div className={common.actions}><Button onClick={resource.refresh}>重新读取</Button><Link href="/mistakes">返回错题库</Link></div></div> : <><div className="skeleton skeleton--hero" /><p>正在读取复习设置…</p></>}</section>;
@@ -29,7 +33,6 @@ function ReviewSettingsForm({ initial }: { initial: ReviewSettings }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [conflict, setConflict] = useState(false);
-  useEffect(() => { setSaved(initial); setForm({ intervals: [...initial.intervals], dailyLimit: initial.dailyLimit, capacityPercent: initial.capacityPercent, priority: initial.priority }); }, [initial]);
   function updateInterval(index: number, value: string) { setForm(current => ({ ...current, intervals: current.intervals.map((item, position) => position === index ? Number(value) : item) })); setMessage(''); }
   async function previewForm() {
     const nextErrors = validateReviewSettings(form); setErrors(nextErrors); setMessage(''); setConflict(false); if (Object.keys(nextErrors).length) return;

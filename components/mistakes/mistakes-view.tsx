@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useState } from 'react';
 import { Button, PageHeader, Tag } from '@/components/ui';
 import { usePracticeResource } from '@/lib/practice/use-resource';
 import { withReview } from '@/lib/review/service';
@@ -46,8 +46,7 @@ function ReviewSessionLoader({ sessionId }: { sessionId: string }) {
   return <div className="view"><div className={common.page}><PageHeader title="错题复习" description="恢复本次复习会话。" /><section className={common.card} aria-busy={resource.loading}>{resource.error ? <div className={common.error} role="alert">{resource.error}<div className={common.actions}><Button onClick={resource.refresh}>重新读取</Button><Link href="/mistakes">返回错题库</Link></div></div> : <><div className="skeleton skeleton--hero" /><p>正在恢复复习会话…</p></>}</section></div></div>;
 }
 function MistakeLibrary({ initial, knowledge, errorType }: { initial: Awaited<ReturnType<ReviewApi['overview']>>; knowledge: MistakeFilter; errorType: ErrorTypeFilter }) {
-  const [data, setData] = useState(initial);
-  const [busy, setBusy] = useState(false);
+  const data = initial;
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
   async function start() {

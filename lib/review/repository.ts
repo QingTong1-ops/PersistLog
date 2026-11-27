@@ -1,4 +1,4 @@
-import type { ErrorTypeFilter, MistakeFilter, ReviewDetail, ReviewOverview, ReviewSession, ReviewSettings, ReviewSettingsInput, ReviewSnapshot, ReviewRating } from './types';
+import type { ErrorTypeFilter, MistakeFilter, ReviewDetail, ReviewOverview, ReviewSettings, ReviewSettingsInput, ReviewSnapshot, ReviewRating } from './types';
 
 export interface ReviewRepository {
   overview(filter: { knowledge: MistakeFilter; errorType: ErrorTypeFilter; page: number }): Promise<ReviewOverview>;
