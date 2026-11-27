@@ -19,6 +19,7 @@ import { daysBetween, formatShortDate } from "@/lib/api/mappers";
 import type { DashboardDataset } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { CodeDashboardSection } from "@/components/dashboard/code-dashboard-section";
+import { CapabilitySection } from "@/components/dashboard/capability-section";
 
 const TYPE_COLORS = ["var(--brand-600)", "var(--teal-600)", "var(--sky-600)", "#e8aa4d", "#9b8afb", "#c7ccda"];
 
@@ -481,6 +482,7 @@ export function DashboardView({ demoState }: { demoState?: string }) {
         </>
       )}
       <CodeDashboardSection />
+      <CapabilitySection />
     </div>
   );
 }
