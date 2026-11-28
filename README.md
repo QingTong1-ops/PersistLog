@@ -363,6 +363,7 @@ git branch -vv
 | [docs/p3-review-mock-acceptance.md](docs/p3-review-mock-acceptance.md) | P3-04～06 错题、设置、复习会话 Mock 实现与验收 |
 | [docs/p3-route-mock-acceptance.md](docs/p3-route-mock-acceptance.md) | P3-07～08 路线生成/草案 Mock 实现与验收 |
 | [docs/p3-capability-mock-acceptance.md](docs/p3-capability-mock-acceptance.md) | P3-09 能力证据 Mock 实现与验收 |
+| [docs/p3-live-integration-blockers.md](docs/p3-live-integration-blockers.md) | P3-10 Live 联调前置条件、字段语义和阻塞项 |
 | [docs/phase1-acceptance.md](docs/phase1-acceptance.md) | Phase 1 验收、回填/预览/加任务证据与上线检查 |
 | [docs/frontend-design-guidelines.md](docs/frontend-design-guidelines.md) | **当前 P1 页面设计协作基准**：视觉、布局、动效、细节与文字内容 |
 | [design/p2p3/README.md](design/p2p3/README.md) | **P2 / P3 规划原型**：页面、主流程、异常状态、数据口径与工程边界 |
