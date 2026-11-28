@@ -46,7 +46,7 @@ test('P3 route retry creates a new generation without overwriting the previous r
   const { api, input, advance } = setup(); const created = api.create(input, 'create-6'); advance(3000); const first = api.generation(created.requestId).draft; const retry = api.retry(created.requestId, 'retry-1'); assert.notEqual(retry.requestId, created.requestId); assert.equal(api.generation(created.requestId).draft.id, first.id); assert.equal(api.retry(created.requestId, 'retry-1').requestId, retry.requestId);
 });
 
-test('P3 route Live boundary fails closed before network', async () => {
+test('P3 route Live adapter uses the HTTP boundary', async () => {
   let calls = 0; const live = loadSource('live', () => { calls++; throw new Error('Unexpected network'); }).load('lib/route-generation/service.ts');
-  await assert.rejects(live.withRouteGeneration(api => api.generation('request')), e => e.code === 'NOT_CONNECTED'); assert.equal(calls, 0);
+  await assert.rejects(live.withRouteGeneration(api => api.generation('request'))); assert.equal(calls, 1);
 });

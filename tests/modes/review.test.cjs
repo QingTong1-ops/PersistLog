@@ -82,10 +82,10 @@ test('P3 quiz-generated mistakes sync into review without overwriting original a
   assert.ok(generated); assert.equal(generated.originalAnswer, '我的原始提问回答'); assert.equal(generated.source.kind, 'quiz');
 });
 
-test('P3 review Live boundary fails closed and storage failure preserves previous state', async () => {
+test('P3 review Live adapter uses the HTTP boundary and storage failure preserves previous state', async () => {
   const { loadSource } = require('./loader.cjs');
   let calls = 0; const live = loadSource('live', () => { calls++; throw new Error('Unexpected network'); }).load('lib/review/service.ts');
-  await assert.rejects(live.withReview(api => api.settings()), e => e.code === 'NOT_CONNECTED'); assert.equal(calls, 0);
+  await assert.rejects(live.withReview(api => api.settings())); assert.equal(calls, 1);
   const { createMockReview, storage, context, api } = setup();
   const failing = createMockReview({ getItem: k => storage.getItem(k), setItem: () => { throw new Error('quota'); } }, 'user:1', context);
   assert.throws(() => failing.saveSettings({ intervals: [2, 3, 7, 14, 28], dailyLimit: 9, capacityPercent: 35, priority: 'due-first' }, 1, 'fail'), e => e.code === 'STORAGE');

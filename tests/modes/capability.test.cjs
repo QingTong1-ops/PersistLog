@@ -13,4 +13,4 @@ test('P3 capability evidence exposes source weight and decay, not frontend recal
   const source = await api.source(evidence[0].id); assert.equal(source.available, true); assert.equal(source.sourceId, evidence[0].sourceId); assert.equal(source.content.note.includes('演示'), true);
   await assert.rejects(api.evidence('unknown'), e => e.code === 'NOT_FOUND'); await assert.rejects(api.source('unknown-evidence-1'), e => e.code === 'NOT_FOUND');
 });
-test('P3 capability Live boundary fails closed before network', async () => { let calls = 0; const live = loadSource('live', () => { calls++; throw new Error('Unexpected network'); }).load('lib/capability/service.ts'); await assert.rejects(live.withCapability(api => api.board('all')), e => e.code === 'NOT_CONNECTED'); assert.equal(calls, 0); });
+test('P3 capability Live adapter uses the HTTP boundary', async () => { let calls = 0; const live = loadSource('live', () => { calls++; throw new Error('Unexpected network'); }).load('lib/capability/service.ts'); await assert.rejects(live.withCapability(api => api.board('all'))); assert.equal(calls, 1); });

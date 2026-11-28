@@ -25,7 +25,7 @@ export interface QuizTimer {
   runningSince: string | null; enabled: boolean;
 }
 export interface QuizSession {
-  id: string; businessDate: string; timezone: string; createdAt: string;
+  id: string; businessDate: string; timezone: string; createdAt: string; status: string;
   questions: QuizQuestion[]; drafts: Record<string, QuizDraft>; answers: QuizAnswer[];
   timer: QuizTimer;
 }

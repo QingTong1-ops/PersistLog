@@ -22,7 +22,7 @@ export function QuizView(props: { sessionId?: string; questionId?: string }) {
 }
 function QuizLoader({ sessionId, questionId }: { sessionId?: string; questionId?: string }) {
   const load = useCallback((signal: AbortSignal) => withQuiz(api => sessionId ? api.detail(sessionId) : api.today(), signal), [sessionId]);
-  const resource = usePracticeResource(load, undefined, false);
+  const resource = usePracticeResource(load, value => ['queued', 'running'].includes(value.session.status), false);
   if (resource.data) return <QuizSessionView key={resource.data.session.id} initial={resource.data} questionId={questionId} />;
   return <div className="view"><div className={common.page}><PageHeader title="每日提问" description="用自己的话回答，再查看反馈与参考要点。" /><section className={common.card} aria-busy={resource.loading}>
     {resource.error ? <div className={common.error} role="alert">{resource.error}<div className={common.actions}><Button onClick={resource.refresh}>重新读取</Button><Link href="/quiz">进入今日提问</Link></div></div> : <><div className="skeleton skeleton--hero" /><p>正在恢复提问会话…</p></>}
@@ -78,7 +78,7 @@ function QuizSessionView({ initial, questionId }: { initial: QuizSnapshot; quest
     <p className={common.notice}>演示数据 · 回答仅在本标签页模拟保存；反馈为预置示例，与输入内容无关，不调用 AI。请勿填写真实简历或敏感信息。</p>
     {historical && <p className={common.notice}>正在回顾 {session.businessDate} 的会话，已保存回答不会被改写。<Link href="/quiz">进入今日提问 →</Link></p>}
     {error && <div className={common.error} role="alert">{error}<Button onClick={reload} disabled={busy}>读取最新状态</Button></div>}
-    {!session.questions.length ? <section className={common.card}><div className={common.empty}><h2>暂无提问题目</h2><p>可以先继续今日计划，稍后再回来查看。</p><Link className="btn btn--primary" href="/today">返回今日计划</Link></div></section> : <>
+    {!session.questions.length && ['queued', 'running'].includes(session.status) ? <section className={common.card} aria-live="polite"><div className={common.empty}><h2>正在生成今日提问</h2><p>题目由后端按当前日期和用户上下文生成；页面会自动刷新状态，不会补造题目。</p></div></section> : !session.questions.length ? <section className={common.card}><div className={common.empty}><h2>暂无提问题目</h2><p>可以先继续今日计划，稍后再回来查看。</p><Link className="btn btn--primary" href="/today">返回今日计划</Link></div></section> : <>
       <section className={common.card} aria-label="作答进度与计时">
         <div className={common.head}><div><strong>{data.answeredCount} / {session.questions.length} 题已作答</strong><p className={common.muted}>{session.businessDate} · {session.timezone} · 草稿与追问不计入完成数</p></div>
           <QuizTimer data={data} receivedAt={receivedAt} disabled={busy || historical} onAction={changeTimer} />

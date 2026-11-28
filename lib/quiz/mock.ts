@@ -74,7 +74,7 @@ export function createMockQuiz(storage: Storage, owner: string, context: () => C
       const db = read(), current = context();
       let session = db.sessions.find(s => s.businessDate === current.businessDate);
       if (!session) {
-        session = { id: makeId(), businessDate: current.businessDate, timezone: current.timezone, createdAt: iso(),
+        session = { id: makeId(), businessDate: current.businessDate, timezone: current.timezone, createdAt: iso(), status: 'ready',
           questions: copy(questions), drafts: Object.fromEntries(questions.map(q => [q.id, { text: '', version: 0, savedAt: null }])), answers: [],
           timer: { version: 0, durationSeconds: 600, elapsedSeconds: 0, runningSince: null, enabled: false } };
         db.sessions.push(session); write(db);

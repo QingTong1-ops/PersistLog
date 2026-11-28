@@ -26,7 +26,7 @@ import {
 } from "@/components/ui";
 import { useAppStore } from "@/lib/store/app-store";
 import { useAuth } from "@/lib/auth/auth-provider";
-import { live } from "@/lib/api/live";
+import { live, type Consent } from "@/lib/api/live";
 import { cn } from "@/lib/utils";
 import { ReviewPanel } from './review-panel';
 
@@ -747,6 +747,7 @@ function AIPanel() {
       <PanelHead title="AI 授权" description="按用途管理授权；计划解析不包含代码评审或回答反馈。" />
       <div className="settings-section"><div className="settings-section__title"><h3>代码静态评审</h3></div><p>代码评审采用逐次提交确认，不复用计划解析授权。目前仅在 Mock 中演示，本地保存代码与说明，不发送给第三方 AI。真实服务与授权接口尚未接入。</p><Link className="card__link" href="/practice">查看代码练习 →</Link></div>
       <div className="settings-section"><div className="settings-section__title"><h3>每日提问反馈</h3></div><p>回答与追问分别在提交前确认反馈用途，默认不勾选。当前仅在 Mock 中本地保存，并展示预置反馈，不发送给第三方 AI；真实授权与反馈接口待接入。</p><Link className="card__link" href="/quiz">查看每日提问 →</Link></div>
+      <P3ConsentPanel />
       <div className="settings-section">
         <div className="settings-section__title">
           <h3>计划解析授权</h3>
@@ -810,6 +811,20 @@ function AIPanel() {
       />
     </section>
   );
+}
+
+function P3ConsentPanel() {
+  const [scopes, setScopes] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState('');
+  const [message, setMessage] = useState('');
+  useEffect(() => { let active = true; void live.profile.consents().then(items => { if (active) setScopes(Object.fromEntries(items.map(item => [item.scope, Boolean(item.granted_at && !item.revoked_at)]))); }).catch(() => undefined); return () => { active = false; }; }, []);
+  const items = [
+    ['ai_route_generation', '路线生成', '允许将你确认的背景、目标和困境用于生成路线草案。'],
+    ['ai_quiz_feedback', '每日提问反馈', '允许提交回答后生成反馈、追问和错题来源。'],
+    ['ai_code_review', '代码静态评审', '允许提交代码后生成静态评审；不执行代码。'],
+  ] as const;
+  async function toggle(scope: string) { setBusy(scope); setMessage(''); try { await live.profile.setConsent({ scope: scope as Consent['scope'], version: 'v1', granted: !scopes[scope] }); setScopes(current => ({ ...current, [scope]: !current[scope] })); setMessage('授权状态已保存。'); } catch (cause) { setMessage(cause instanceof Error ? cause.message : '授权状态保存失败。'); } finally { setBusy(''); } }
+  return <div className="settings-section"><div className="settings-section__title"><h3>P3 AI 用途授权</h3></div><p>路线生成、每日提问反馈和代码评审分别授权，不能复用计划解析授权。未授权时不会发起对应 AI 操作。</p>{items.map(([scope, title, description]) => <div className="consent-card" key={scope}><div className="consent-card__head"><strong>{title}</strong><Button size="xs" variant={scopes[scope] ? 'danger' : 'secondary'} disabled={busy === scope} onClick={() => void toggle(scope)}>{busy === scope ? '保存中…' : scopes[scope] ? '撤销授权' : '授权'}</Button></div><p>{description}</p><div className="consent-meta"><span>状态：<b>{scopes[scope] ? '已授权' : '未授权'}</b></span><span>版本：<b>v1</b></span></div></div>)}{message && <p className="field__hint" role="status">{message}</p>}</div>;
 }
 
 function DataPanel() {

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui';
 import { IS_MOCK } from '@/lib/config/data-source';
 import { usePracticeResource } from '@/lib/practice/use-resource';
 import { withReview } from '@/lib/review/service';
+import { REVIEW_LIVE_AVAILABLE } from '@/lib/review/live';
 import { ReviewError, type ReviewSettings, type ReviewSettingsInput } from '@/lib/review/types';
 import { validateReviewSettings } from '@/lib/review/validation';
 import common from '@/components/learning/learning.module.css';
@@ -14,7 +15,7 @@ import styles from '@/components/review/review.module.css';
 const errorText = (cause: unknown) => cause instanceof Error ? cause.message : '设置操作失败，请保留输入后重试。';
 
 export function ReviewPanel() {
-  if (!IS_MOCK) return <section className={styles.card}><h2>复习设置接口待接入</h2><p>当前为 Live 模式，不会读取、预览或保存演示配置。</p><Link href="/mistakes">返回错题库</Link></section>;
+  if (!IS_MOCK && !REVIEW_LIVE_AVAILABLE) return <section className={styles.card}><h2>复习设置接口待接入</h2><p>当前为 Live 模式，不会读取、预览或保存演示配置。</p><Link href="/mistakes">返回错题库</Link></section>;
   return <ReviewSettingsResource />;
 }
 

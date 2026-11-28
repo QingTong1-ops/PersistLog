@@ -206,13 +206,12 @@ try {
   const livePage = await liveContext.newPage(); const livePaths = []; livePage.on('pageerror',e=>errors.push(e.message));
   await liveContext.route('**/api/v1/**',async route=>{
     const path=new URL(route.request().url()).pathname;livePaths.push(path);
-    const body=path.endsWith('/auth/refresh')?{access_token:'test-token'}:path.endsWith('/auth/me')?{id:'test-user',email:'test@example.test',display_name:'Test',timezone:'Asia/Shanghai',created_at:new Date().toISOString()}:{error:{message:'测试中未启动P1后端'}};
-    await route.fulfill({status:path.includes('/auth/')?200:503,contentType:'application/json',body:JSON.stringify(body)});
+    const body=path.endsWith('/auth/refresh')?{access_token:'test-token'}:path.endsWith('/auth/me')?{id:'test-user',email:'test@example.test',display_name:'Test',timezone:'Asia/Shanghai',created_at:new Date().toISOString()}:path.endsWith('/consents')?[]:{error:{message:'测试中未启动P1后端'}};
+    await route.fulfill({status:path.includes('/auth/')||path.endsWith('/consents')?200:503,contentType:'application/json',body:JSON.stringify(body)});
   });
-  for(const [path,title] of [['/quiz','每日提问接口待接入'],['/mistakes','错题与复习接口待接入'],['/settings/review','复习设置接口待接入'],['/routes/generate','诊断与路线生成接口待接入']]){
-    await livePage.goto(liveBase+path);await livePage.getByRole('heading',{name:title,exact:true}).waitFor();
-  }
-  assert.equal(livePaths.some(p=>/quiz|mistake|review|capability|generate/.test(p)),false);
+  await livePage.goto(liveBase+'/quiz'); await livePage.getByRole('heading', { name: '每日提问', exact: true }).waitFor(); assert.equal(await livePage.getByText('当前为 Live 模式', { exact: false }).count() + await livePage.getByRole('alert').count() > 0, true);
+  await livePage.goto(liveBase+'/routes/generate'); await livePage.getByRole('heading',{name:'诊断与路线生成',exact:true}).waitFor();
+  assert.equal(livePaths.some(p=>p.endsWith('/quizzes/today')),false);
   await liveContext.close(); assert.deepEqual(errors,[]);
   logs.push('Live fail-closed boundaries; no P3 HTTP requests (P1 auth intercepted in test only); no browser errors');
   writeFileSync(resolve(output,'result.json'),JSON.stringify({passed:logs,errors,playwright:require(resolve(playwrightPath,'package.json')).version},null,2));

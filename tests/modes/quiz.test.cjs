@@ -123,12 +123,13 @@ test('P3 storage failures are explicit; unsuccessful writes never alter persiste
   const malformed = createMockQuiz({ getItem: () => '{', setItem() {} }, 'user:1', context);
   assert.throws(() => malformed.today(), e => e.code === 'STORAGE');
 });
-test('P3 service uses async Mock repository; Live refuses before any HTTP request', async () => {
+test('P3 service uses async Mock repository; Live adapter uses the HTTP boundary', async () => {
   let calls = 0;
   const fetch = () => { calls++; throw new Error('Unexpected real network'); };
   const liveService = loadSource('live', fetch).load('lib/quiz/service.ts');
-  await assert.rejects(liveService.withQuiz(api => api.today()), e => e.code === 'NOT_CONNECTED');
-  assert.equal(calls, 0);
+  await assert.rejects(liveService.withQuiz(api => api.today()));
+  assert.equal(calls, 1);
+  calls = 0;
   const env = loadSource('mock', fetch);
   const p1 = env.load('lib/api/live.ts'); await p1.live.auth.login('demo@example.test', 'demo-password');
   const service = env.load('lib/quiz/service.ts');

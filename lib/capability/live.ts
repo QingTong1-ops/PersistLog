@@ -1,5 +1,22 @@
-import { CapabilityError } from './types';
+import { apiFetch } from '@/lib/api/client';
 import type { CapabilityRepository } from './repository';
+import type { CapabilityBoard, CapabilityEvidence, CapabilityFilter, CapabilityItem, EvidenceSource, EvidenceSourceType } from './types';
 
-export const CAPABILITY_LIVE_AVAILABLE = false;
-export function getLiveCapability(): CapabilityRepository { throw new CapabilityError('NOT_CONNECTED', '能力证据接口待接入；当前不会发送请求或显示演示能力结论。'); }
+type BackendBoard = { route_id?: string | null; route_version?: number | null; job_target_title?: string | null; readiness?: number | null; coverage: number; assessed_count: number; total_count: number; evidence_count: number; all_evidence_count: number; last_evaluated_at?: string | null; rule_version: string; low_confidence: boolean; computed_at: string; capabilities: Array<{ code: string; name: string; description?: string | null; weight: number; score?: number | null; confidence: number; evidence_count: number; effective_evidence_count: number; assessed: boolean; reason?: string | null; next_action?: string | null }> };
+type BackendEvidence = { id: string; capability_code: string; source_type: string; source_id: string; source_version: string; summary: string; score: number; base_weight: number; age_days: number; decay_factor: number; effective_weight: number; valid: boolean; invalid_reason?: string | null; occurred_at: string };
+type BackendSource = { evidence_id: string; capability_code: string; source_type: string; source_id: string; source_version: string; summary: string; available: boolean; reason?: string | null; content?: Record<string, unknown> };
+
+export const CAPABILITY_LIVE_AVAILABLE = true;
+const sourceType = (value: string): EvidenceSourceType => value === 'code_review' ? 'code' : value === 'quiz_answer' ? 'answer' : value === 'engineering_task' ? 'project' : value === 'external_assessment' ? 'self_assessment' : 'self_assessment';
+const mapItem = (item: BackendBoard['capabilities'][number]): CapabilityItem => ({ code: item.code, name: item.name, description: item.description ?? '', weight: item.weight, score: item.score ?? null, confidence: item.confidence, evidenceCount: item.evidence_count, effectiveEvidenceCount: item.effective_evidence_count, assessed: item.assessed, reason: item.reason ?? null, nextAction: item.next_action ?? null });
+const mapBoard = (value: BackendBoard): CapabilityBoard => ({ routeId: value.route_id ?? '', routeVersion: value.route_version ?? 0, routeTitle: value.job_target_title ?? '当前路线', readiness: value.readiness ?? null, coverage: value.coverage, assessedCount: value.assessed_count, totalCount: value.total_count, evidenceCount: value.evidence_count, allEvidenceCount: value.all_evidence_count, lastEvaluatedAt: value.last_evaluated_at ?? null, ruleVersion: value.rule_version, lowConfidence: value.low_confidence, computedAt: value.computed_at, capabilities: value.capabilities.map(mapItem) });
+const mapEvidence = (value: BackendEvidence): CapabilityEvidence => ({ id: value.id, capabilityCode: value.capability_code, sourceType: sourceType(value.source_type), sourceId: value.source_id, sourceVersion: value.source_version, summary: value.summary, score: value.score, baseWeight: value.base_weight, ageDays: value.age_days, decayFactor: value.decay_factor, effectiveWeight: value.effective_weight, valid: value.valid, invalidReason: value.invalid_reason ?? null, occurredAt: value.occurred_at });
+
+export function getLiveCapability(): CapabilityRepository {
+  return {
+    async board(filter) { const value = mapBoard(await apiFetch<BackendBoard>('/dashboard/capabilities')); if (filter === 'all') return value; return { ...value, capabilities: value.capabilities.filter(item => item.assessed === (filter === 'assessed')) }; },
+    async detail(code) { const value = await apiFetch<BackendBoard['capabilities'][number]>(`/capabilities/${encodeURIComponent(code)}`); return mapItem(value); },
+    async evidence(code) { const value = await apiFetch<{ items: BackendEvidence[] }>(`/capabilities/${encodeURIComponent(code)}/evidence?limit=100&offset=0`); return value.items.map(mapEvidence); },
+    async source(evidenceId) { const value = await apiFetch<BackendSource>(`/capability-evidence/${encodeURIComponent(evidenceId)}/source`); return { evidenceId: value.evidence_id, capabilityCode: value.capability_code, sourceType: sourceType(value.source_type), sourceId: value.source_id, sourceVersion: value.source_version, summary: value.summary, available: value.available, reason: value.reason ?? null, content: Object.fromEntries(Object.entries(value.content ?? {}).map(([key, item]) => [key, typeof item === 'string' ? item : JSON.stringify(item)])) }; },
+  };
+}

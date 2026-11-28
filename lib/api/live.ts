@@ -75,7 +75,7 @@ export interface JobTargetCreate {
 }
 
 export interface Consent {
-  scope: "ai_import" | "privacy_policy";
+  scope: "ai_import" | "ai_code_review" | "ai_route_generation" | "ai_quiz_feedback" | "privacy_policy";
   version: string;
   granted_at: string | null;
   revoked_at: string | null;
@@ -452,7 +452,7 @@ export const live = {
     updateJob: (id: string, body: Partial<JobTargetCreate> & { status?: string }) =>
       apiFetch<JobTarget>(`/job-targets/${id}`, { method: "PATCH", body: jsonBody(body) }),
     consents: () => apiFetch<Consent[]>("/consents"),
-    setConsent: (body: { scope: "ai_import" | "privacy_policy"; version: string; granted: boolean }) =>
+    setConsent: (body: { scope: Consent["scope"]; version: string; granted: boolean }) =>
       apiFetch<Consent>("/consents", { method: "PUT", body: jsonBody(body) }),
   },
   today: {
