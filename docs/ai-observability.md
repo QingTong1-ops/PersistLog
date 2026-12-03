@@ -30,11 +30,13 @@
   - `done` / `heartbeat`
 - Provider 使用 `stream: true`（`stream_options.include_usage`）时增量输出；非流式或工具模式则没有 `delta`，但仍有步骤/工具事件。
 - Redis 不可用时只记录日志，评审继续执行；前端流失败时保留原有轮询。
+- SSE 响应使用 `Cache-Control: no-cache, no-transform`，避免 Next 生产代理的 gzip 缓冲把事件攒到评审结束后一次性下发。
 
 前端：
 
 - `lib/api/client.ts` 的 `streamSSE` 用 `fetch + ReadableStream` 读取事件（`EventSource` 无法带 Authorization）。
-- 评审页在运行中打开事件流，展示“实时过程”、模型原始输出（折叠）和工具调用；`done` 后刷新最终结果。
+- 评审页在运行中打开事件流，以一行可折叠的“实时过程”显示事件数、工具次数和耗时摘要；展开后可看最近事件和模型原始输出（嵌套折叠）；`done` 后刷新最终结果。
+- 实时行默认折叠，避免把流式过程当作正文铺开；计数会随事件到达实时更新。
 
 ## C. 只读工具调用
 

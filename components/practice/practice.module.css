@@ -77,3 +77,11 @@ a.row:hover { color: var(--primary); background: var(--surface-subtle); }
 @media (max-width: 640px) { .fields { grid-template-columns: minmax(0, 1fr); } .full { grid-column: auto; } .page :is(button, a.btn) { min-height: 44px; } .card { padding: 18px; } }
 @media (max-width: 420px) { .stats { grid-template-columns: 1fr; } .stat { border: 0; padding: 0; } .row { align-items: flex-start; flex-direction: column; gap: 8px; } .side { text-align: left; } .actions { width: 100%; } .actions > * { flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.liveTrace { margin: 8px 0 4px; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; background: var(--surface-subtle); font-size: 12px; }
+.liveTrace summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; color: var(--text-2); }
+.liveTrace summary strong { font-size: 12px; font-weight: 650; }
+.liveTrace[open] summary { margin-bottom: 6px; }
+.liveMeta { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; color: var(--text-3); font-size: 12px; }
+.liveList { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; border-top: 1px solid var(--line); }
+.liveList li { padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--text-3); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.liveList li:last-child { border-bottom: 0; }
