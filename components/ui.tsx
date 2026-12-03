@@ -283,14 +283,22 @@ export function Modal({
   footer?: ReactNode;
   wide?: boolean;
 }) {
-  return (
+  const mounted = useMounted();
+
+  // Portal to <body>: the page view has a transform animation, which would
+  // otherwise become the containing block for the fixed dialog layer and clip
+  // the scrim to the main content area.
+  if (!mounted) return null;
+
+  return createPortal(
     <ContentDialog open={open} title={title} onClose={onClose}>
       <div className={cn("dialog-content", wide && "dialog-content--wide")}>
         {subtitle ? <p className="dialog-subtitle">{subtitle}</p> : null}
         {children}
         {footer ? <div className="modal__foot">{footer}</div> : null}
       </div>
-    </ContentDialog>
+    </ContentDialog>,
+    document.body,
   );
 }
 
