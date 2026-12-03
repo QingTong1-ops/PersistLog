@@ -15,7 +15,7 @@ export function ReviewProgress({ data, refresh, loading }: { data: ReviewDetail;
   const processing = ['pending', 'reviewing'].includes(attempt.status);
   const open = choice ?? processing;
   return <section className={styles.card} aria-labelledby="review-progress-title">
-    <div className={styles.head}><div><h2 id="review-progress-title">第 {attempt.number} 次评审 · {processing ? '处理中' : '处理已结束'}</h2><p>{dateLabel(attempt.createdAt)} · {IS_MOCK ? 'Mock 模拟，不调用 AI' : '后台静态评审'}</p></div><Status value={attempt.status} /></div>
+    <div className={styles.head}><div><h2 id="review-progress-title">第 {attempt.number} 次评审 · {processing ? '处理中' : '处理已结束'}</h2><p>{dateLabel(attempt.createdAt)} · {IS_MOCK ? 'Mock 模拟，不调用 AI' : '后台静态评审'}</p>{!IS_MOCK && (data.model || data.promptVersion) && <p className={styles.muted}>模型 {data.model ?? '未记录'} · 提示词 {data.promptVersion ?? '—'} · 评分规范 {data.rubricVersion ?? '—'}</p>}</div><Status value={attempt.status} /></div>
     {processing && <p className={styles.notice} role="status">{IS_MOCK ? '提交已保存，正在模拟异步评审。' : '提交已保存，评审在后台执行。'}可以离开此页，稍后通过同一地址恢复查看。</p>}
     <div className={styles.head}><span>{data.stage}</span><span className={styles.muted}>{data.progress}%</span></div>
     <div className={styles.track} role="progressbar" aria-label="评审进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={data.progress}><span style={{ width: data.progress + '%' }} /></div>

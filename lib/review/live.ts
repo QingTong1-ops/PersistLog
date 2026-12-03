@@ -10,6 +10,7 @@ type MistakeDetailDto = MistakeDto & { original_answer: string; feedback: Record
 type ItemDto = { id: string; order_no: number; status: string; mistake: MistakeDto; selected_due_date: string | null; quota_reason: string | null; revealed: boolean; original_answer: string | null; reference_points: string[]; feedback: Record<string, unknown>; answer_text: string | null; answer_version: number; draft_saved_at: string | null; attempt: { id: string; result: string; old_stage: number; new_stage: number; old_due_date: string | null; new_due_date: string | null; scheduled_reason: string; created_at: string } | null; can_submit: boolean };
 type SessionDto = { id: string; session_date: string; status: string; filter: Record<string, unknown>; settings_version: number; selected_count: number; completed_count: number; quota: OverviewDto['quota']; current_item_id: string | null; items: ItemDto[]; created_at: string; updated_at: string };
 
+const SOURCE_TYPE_LABELS: Record<string, string> = { quiz_answer: '每日提问', quiz_followup: '每日提问追问', code_review: '代码评审', engineering_task: '工程任务', self_assessment: '自评', external_assessment: '外部测评' };
 const QUESTION_TYPE_LABELS: Record<string, string> = {
   basic: '基础', principle: '原理', project: '项目', scenario: '场景', clarification: '澄清',
   concept: '概念不清', boundary: '边界遗漏', expression: '表达结构缺失',
@@ -24,7 +25,7 @@ const mapMistake = (value: MistakeDto, currentDate = today()): MistakeRecord => 
     id: value.id, title: value.question_text,
     knowledge: point?.id ?? 'all', knowledgeLabel: point?.name ?? '未分类',
     errorType: value.question_type, errorTypeLabel: QUESTION_TYPE_LABELS[value.question_type] ?? value.question_type,
-    source: { kind: value.source_type === 'quiz_answer' ? 'quiz' : value.source_type === 'code_review' ? 'practice' : 'project', label: value.source_type, resourceId: value.source_id, recordedAt: value.created_at ?? value.next_due_date ?? '' },
+    source: { kind: value.source_type === 'quiz_answer' || value.source_type === 'quiz_followup' ? 'quiz' : value.source_type === 'code_review' ? 'practice' : 'project', label: SOURCE_TYPE_LABELS[value.source_type] ?? value.source_type, resourceId: value.source_id, recordedAt: value.created_at ?? value.next_due_date ?? '' },
     stage: value.stage, dueDate: value.next_due_date ?? '', originalAnswer: value.original_answer_summary,
     reference: value.reference_points, estimatedMinutes: 5, status,
   };

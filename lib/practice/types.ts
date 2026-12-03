@@ -28,6 +28,7 @@ export interface ReviewStep { order: number; name: string; status: string; detai
 export interface ReviewDetail {
   submission: Submission; selected: ReviewAttempt; latest: ReviewAttempt;
   progress: number; stage: string; updatedAt: string; steps: ReviewStep[];
+  model: string | null; promptVersion: string | null; rubricVersion: string | null;
 }
 export interface PracticeOverview {
   currentTask: { title: string; source: string; minutes: number };

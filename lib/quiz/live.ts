@@ -7,18 +7,36 @@ type FollowupDto = { id: string; question_text: string; answer_text: string | nu
 type AnswerDto = { id: string; question_id: string; version: number; status: string; answer_text: string; submitted_at: string | null; feedback_status: string; error_code?: string | null; score: number | null; feedback: FeedbackDto | null; followups: FollowupDto[]; mistake_id: string | null; created_at: string; updated_at: string };
 type SessionDto = { id: string; session_date: string; status: string; question_count: number; timezone: string; time_limit_seconds: number; elapsed_seconds: number; remaining_seconds: number; started_at: string | null; completed_at: string | null; paused_at: string | null; is_paused: boolean; progress: { answered: number; total: number; current_question_id: string | null; completed: boolean }; questions: Array<{ id: string; order_no: number; question_type: string; question_text: string; hint: string | null; source_type: string; source_id: string | null; capability_code: string | null; answer: AnswerDto | null }>; created_at: string; updated_at: string; error_code: string | null; error_detail: string | null };
 
+const DIMENSION_LABELS: Record<string, string> = { accuracy: '准确性', completeness: '完整性', depth: '深度', structure: '结构表达', relevance: '相关性' };
 const statusOf = (value: string | null | undefined): FeedbackStatus | null => {
   if (!value) return null;
   return value === 'queued' || value === 'running' || value === 'succeeded' || value === 'failed' ? value : null;
 };
 const mapFeedback = (value: FeedbackDto | null) => value ? {
   answerId: '', answerVersion: 1, summary: value.summary,
-  dimensions: Object.entries(value.dimensions).map(([label, item]) => ({ label, detail: item.reason ?? '', score: item.score ?? null })),
+  dimensions: Object.entries(value.dimensions).map(([key, item]) => ({ label: DIMENSION_LABELS[key] ?? key, detail: item.reason ?? '', score: item.score ?? null })),
   reference: value.reference_points,
   followup: typeof value.followups[0] === 'string' ? value.followups[0] : value.followups[0]?.question_text ?? '',
   mistakeId: null, status: 'succeeded' as FeedbackStatus, error: null,
 } : null;
-const mapQuestion = (value: SessionDto['questions'][number]): QuizQuestion => ({ id: value.id, category: value.question_type, title: value.question_text, hint: value.hint ?? '', source: { kind: value.source_type === 'mistake' ? 'mistake' : value.source_type === 'project' || value.source_type === 'resume_project' ? 'project' : 'task', resourceId: value.source_id ?? '', label: value.source_type }, ability: value.capability_code ?? value.source_type });
+const QUESTION_TYPE_LABELS: Record<string, string> = { basic: '基础', principle: '原理', code: '代码', system_design: '设计', project: '项目', scenario: '场景', clarification: '澄清' };
+const SOURCE_TYPE_LABELS: Record<string, string> = { job_target: '目标岗位', profile: '个人档案', today_task: '今日任务', mistake: '历史错题', resume_project: '简历项目', capability: '能力项', task: '今日任务' };
+const CAPABILITY_LABELS: Record<string, string> = {
+  algorithms: '算法', data_structures: '数据结构', computer_networks: '计算机网络', operating_systems: '操作系统',
+  databases: '数据库', language_fundamentals: '语言基础', system_design: '设计', engineering: '工程化',
+  project_expression: '项目表达', resume_expression: '简历表达', interview_communication: '面试沟通',
+};
+const mapQuestion = (value: SessionDto['questions'][number]): QuizQuestion => {
+  const sourceLabel = SOURCE_TYPE_LABELS[value.source_type] ?? value.source_type;
+  return {
+    id: value.id,
+    category: QUESTION_TYPE_LABELS[value.question_type] ?? value.question_type,
+    title: value.question_text,
+    hint: value.hint ?? '',
+    source: { kind: value.source_type === 'mistake' ? 'mistake' : value.source_type === 'project' || value.source_type === 'resume_project' ? 'project' : 'task', resourceId: value.source_id ?? '', label: sourceLabel },
+    ability: value.capability_code ? (CAPABILITY_LABELS[value.capability_code] ?? value.capability_code) : sourceLabel,
+  };
+};
 const mapFollowup = (value: FollowupDto): QuizFollowup => ({
   id: value.id,
   question: value.question_text,
