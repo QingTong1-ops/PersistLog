@@ -30,6 +30,7 @@ from app.schemas.practice import (
     EvaluationStart,
 )
 from app.services import capability_service, consent_service, practice_tracking_service
+from app.services.ai_events import publish_job_event
 
 logger = logging.getLogger(__name__)
 
@@ -176,6 +177,24 @@ def _set_step(
 def _sync_steps(job: Job, evaluation: CodeEvaluation) -> None:
     evaluation.process_steps_json = copy.deepcopy(job.steps_json or [])
     flag_modified(evaluation, "process_steps_json")
+
+
+def _emit_step(job: Job, evaluation: CodeEvaluation, order: int, progress: float) -> None:
+    step = next(
+        (item for item in (job.steps_json or []) if item.get("order") == order),
+        None,
+    )
+    publish_job_event(
+        job.id,
+        {
+            "type": "step",
+            "evaluation_id": evaluation.id,
+            "job_id": job.id,
+            "order": order,
+            "step": step,
+            "progress": progress,
+        },
+    )
 
 
 def _submission_payload(submission: CodeSubmission) -> dict[str, Any]:
@@ -509,6 +528,8 @@ def process_evaluation(
     )
     _sync_steps(job, evaluation)
     db.commit()
+    _emit_step(job, evaluation, 1, 0.15)
+    _emit_step(job, evaluation, 2, 0.35)
 
     payload = _submission_payload(submission)
     try:
@@ -516,6 +537,10 @@ def process_evaluation(
             build_code_review_spec(),
             payload,
             user=user,
+            event_sink=lambda event: publish_job_event(
+                job.id,
+                {"evaluation_id": evaluation.id, "job_id": job.id, **event},
+            ),
         )
     except AppError as exc:
         _fail(db, evaluation, job, exc.code, exc.message, exc.retryable)
@@ -571,6 +596,8 @@ def process_evaluation(
         )
         _set_step(job, 4, "succeeded", stage="completed", progress="1.00")
         _sync_steps(job, evaluation)
+        _emit_step(job, evaluation, 3, 0.90)
+        _emit_step(job, evaluation, 4, 1.00)
         job.status = "succeeded"
         job.finished_at = _naive_utcnow()
         job.retryable = True
@@ -579,6 +606,15 @@ def process_evaluation(
         submission.review_status = "needs_review"
         submission.latest_score = None
         db.commit()
+        publish_job_event(
+            job.id,
+            {
+                "type": "done",
+                "evaluation_id": evaluation.id,
+                "status": evaluation.status,
+                "score": None,
+            },
+        )
         return
 
     assessment = compute_assessment(result.data, submission.self_test_json)  # type: ignore[arg-type]
@@ -637,6 +673,8 @@ def process_evaluation(
         detail="评审结果已保存",
     )
     _sync_steps(job, evaluation)
+    _emit_step(job, evaluation, 3, 0.90)
+    _emit_step(job, evaluation, 4, 1.00)
     job.status = "succeeded"
     job.finished_at = _naive_utcnow()
     job.retryable = False
@@ -646,6 +684,15 @@ def process_evaluation(
     submission.review_status = evaluation.status
     submission.latest_score = evaluation.score
     db.commit()
+    publish_job_event(
+        job.id,
+        {
+            "type": "done",
+            "evaluation_id": evaluation.id,
+            "status": evaluation.status,
+            "score": evaluation.score,
+        },
+    )
 
 
 def _fail(
@@ -682,6 +729,17 @@ def _fail(
         submission.review_status = "failed"
         submission.latest_score = None
     db.commit()
+    _emit_step(job, evaluation, 1, float(job.progress or 0))
+    publish_job_event(
+        job.id,
+        {
+            "type": "done",
+            "evaluation_id": evaluation.id,
+            "status": "failed",
+            "score": None,
+            "error_code": code,
+        },
+    )
 
 
 def list_evaluations(

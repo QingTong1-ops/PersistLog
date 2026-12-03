@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,6 +16,8 @@ from app.core.errors import AppError
 from app.models.system import AiRun
 from app.models.user import User
 from app.services import consent_service
+
+logger = logging.getLogger(__name__)
 
 QualityDimension = Literal["grounding", "completeness", "consistency", "safety"]
 Decision = Literal["accepted", "needs_review", "rejected"]
@@ -177,7 +180,16 @@ class AIGateway:
         payload: Any,
         *,
         user: User,
+        event_sink: Callable[[dict[str, Any]], None] | None = None,
     ) -> HarnessResult:
+        def emit(event: dict[str, Any]) -> None:
+            if event_sink is None:
+                return
+            try:
+                event_sink(event)
+            except Exception:  # noqa: BLE001
+                logger.warning("failed to emit AI event", exc_info=True)
+
         consent_service.require_consent(self.db, user, spec.consent_scope)
         input_json = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
         input_hash = hashlib.sha256(
@@ -215,7 +227,12 @@ class AIGateway:
         system_prompt = _system_prompt(spec)
 
         for attempt in range(spec.max_retries + 1):
+            emit({"type": "attempt_started", "attempt": attempt + 1})
             try:
+                if hasattr(self.provider, "on_delta"):
+                    self.provider.on_delta = lambda chunk, current=attempt + 1: emit(
+                        {"type": "delta", "attempt": current, "text": chunk}
+                    )
                 raw = self.provider.complete_json(
                     system_prompt=system_prompt,
                     user_prompt=spec.build_user_prompt(payload),
@@ -231,14 +248,15 @@ class AIGateway:
                     for key, value in usage.items():
                         if isinstance(value, int):
                             usage_totals[key] = usage_totals.get(key, 0) + value
-                attempts.append(
-                    {
-                        "attempt": attempt + 1,
-                        "outcome": quality.decision,
-                        "issues": [issue.model_dump(mode="json") for issue in issues],
-                        "usage": usage if isinstance(usage, dict) else None,
-                    }
-                )
+                attempt_record = {
+                    "attempt": attempt + 1,
+                    "outcome": quality.decision,
+                    "issues": [issue.model_dump(mode="json") for issue in issues],
+                    "usage": usage if isinstance(usage, dict) else None,
+                }
+                attempts.append(attempt_record)
+                emit({"type": "attempt", **attempt_record})
+                emit({"type": "quality", "attempt": attempt + 1, "quality": quality.model_dump(mode="json")})
                 last_quality = quality
                 last_error = None
             except ValidationError as exc:
@@ -254,20 +272,20 @@ class AIGateway:
                     spec.quality_policy,
                     schema_valid=False,
                 )
-                attempts.append(
-                    {
-                        "attempt": attempt + 1,
-                        "outcome": "schema_invalid",
-                        "errors": [
-                            {
-                                "loc": list(error.get("loc", [])),
-                                "msg": error.get("msg"),
-                                "type": error.get("type"),
-                            }
-                            for error in exc.errors(include_url=False)[:5]
-                        ],
-                    }
-                )
+                attempt_record = {
+                    "attempt": attempt + 1,
+                    "outcome": "schema_invalid",
+                    "errors": [
+                        {
+                            "loc": list(error.get("loc", [])),
+                            "msg": error.get("msg"),
+                            "type": error.get("type"),
+                        }
+                        for error in exc.errors(include_url=False)[:5]
+                    ],
+                }
+                attempts.append(attempt_record)
+                emit({"type": "attempt", **attempt_record})
                 last_quality = quality
                 last_error = AppError(
                     "AI_OUTPUT_REJECTED",
@@ -280,13 +298,13 @@ class AIGateway:
                     continue
                 break
             except AppError as exc:
-                attempts.append(
-                    {
-                        "attempt": attempt + 1,
-                        "outcome": "provider_error",
-                        "code": exc.code,
-                    }
-                )
+                attempt_record = {
+                    "attempt": attempt + 1,
+                    "outcome": "provider_error",
+                    "code": exc.code,
+                }
+                attempts.append(attempt_record)
+                emit({"type": "attempt", **attempt_record, "message": exc.message})
                 last_error = exc
                 last_quality = None
                 if not exc.retryable:
@@ -294,6 +312,9 @@ class AIGateway:
                 if attempt < spec.max_retries:
                     continue
                 break
+            finally:
+                if hasattr(self.provider, "on_delta"):
+                    self.provider.on_delta = None
 
             if quality.decision == "rejected" and attempt < spec.max_retries:
                 last_error = AppError(
@@ -322,6 +343,7 @@ class AIGateway:
                 run.error_detail = "AI 输出质量未达到阈值"
                 run.output_json = None
                 self.db.commit()
+                emit({"type": "run", "status": "failed", "ai_run_id": run.id, "error_code": "AI_OUTPUT_REJECTED"})
                 raise AppError(
                     "AI_OUTPUT_REJECTED",
                     "AI 输出质量未达到阈值",
@@ -335,6 +357,7 @@ class AIGateway:
             run.error_code = None
             run.error_detail = None
             self.db.commit()
+            emit({"type": "run", "status": "succeeded", "ai_run_id": run.id})
             return HarnessResult(
                 data=data,
                 quality=quality,
@@ -353,6 +376,7 @@ class AIGateway:
             run.error_code = last_error.code
             run.error_detail = last_error.message
             self.db.commit()
+            emit({"type": "run", "status": "failed", "ai_run_id": run.id, "error_code": last_error.code})
             raise last_error
         run.error_code = "AI_OUTPUT_REJECTED"
         run.error_detail = "AI 输出在重试后仍未通过校验"

@@ -472,3 +472,29 @@ def test_evaluation_detail_exposes_ai_run_audit(
     assert ai_run["quality"]["decision"] == "accepted"
     assert ai_run["token_usage"]["total_tokens"] == 150
     assert ai_run["latency_ms"] is not None
+
+
+def test_evaluation_events_stream_returns_snapshot_and_done(
+    client: TestClient, monkeypatch
+) -> None:
+    _fake_provider(monkeypatch, _review_payload())
+    body = register(client, email="review-events@example.com")
+    token = body["access_token"]
+    _grant_code_consent(client, token)
+    response = client.post(
+        "/api/v1/practice/submissions",
+        headers=auth_header(token),
+        json=_payload(),
+    )
+    assert response.status_code == 201, response.text
+    evaluation_id = response.json()["latest_evaluation_id"]
+    with client.stream(
+        "GET",
+        f"/api/v1/practice/evaluations/{evaluation_id}/events",
+        headers=auth_header(token),
+    ) as stream:
+        assert stream.status_code == 200, stream.text
+        assert "text/event-stream" in stream.headers["content-type"]
+        payload = "".join(stream.iter_text())
+    assert '"type": "snapshot"' in payload
+    assert '"type": "done"' in payload

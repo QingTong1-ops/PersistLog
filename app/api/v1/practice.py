@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 from typing import Annotated
 
 from fastapi import APIRouter, Header, Query, status
+from fastapi.responses import StreamingResponse
 
 from app.api.deps import CurrentUser, DbSession, PaginationDep
 from app.core.errors import AppError
@@ -33,6 +35,7 @@ from app.services import (
     practice_stats_service,
     practice_tracking_service,
 )
+from app.services.ai_events import stream_job_events
 
 router = APIRouter(prefix="/practice", tags=["practice"])
 
@@ -350,3 +353,61 @@ def copy_submission_to_draft(
     submission_id: str,
 ) -> PracticeDraftOut:
     return practice_service.copy_submission_to_draft(db, user, submission_id)
+
+
+def _sse(event: dict) -> str:
+    return f"data: {json.dumps(event, ensure_ascii=False, default=str)}\n\n"
+
+
+@router.get("/evaluations/{evaluation_id}/events")
+def evaluation_events(
+    user: CurrentUser,
+    db: DbSession,
+    evaluation_id: str,
+) -> StreamingResponse:
+    """Stream review job events for the current user.
+
+    The browser reads this with fetch + Authorization and falls back to the
+    existing detail polling if the stream cannot be opened.
+    """
+
+    evaluation = code_review_service.get_evaluation(db, user, evaluation_id)
+    if not evaluation.job_id:
+        raise AppError(
+            "EVALUATION_EVENTS_UNAVAILABLE",
+            "该评审没有可订阅的任务",
+            status_code=404,
+        )
+    job_id = evaluation.job_id
+    terminal = evaluation.status in {"succeeded", "not_evaluated", "needs_review", "failed"}
+
+    async def events():
+        yield _sse(
+            {
+                "type": "snapshot",
+                "evaluation_id": evaluation.id,
+                "status": evaluation.status,
+                "process_steps": evaluation.process_steps,
+                "model": evaluation.model,
+                "prompt_version": evaluation.prompt_version,
+                "rubric_version": evaluation.rubric_version,
+            }
+        )
+        if terminal:
+            yield _sse({"type": "done", "evaluation_id": evaluation.id, "status": evaluation.status})
+            return
+        async for event in stream_job_events(job_id):
+            yield _sse(event)
+            if event.get("type") == "done":
+                return
+
+    db.close()
+    return StreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )

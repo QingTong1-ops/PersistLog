@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from typing import Any, Protocol
 
 import httpx
@@ -40,6 +42,7 @@ class OpenAICompatibleJSONClient:
         self.api_key = api_key
         self.temperature = temperature
         self.last_usage: dict[str, Any] | None = None
+        self.on_delta: Callable[[str], None] | None = None
 
     def _endpoint(self) -> str:
         if self.base_url.endswith("/chat/completions"):
@@ -53,6 +56,12 @@ class OpenAICompatibleJSONClient:
         user_prompt: str,
         timeout_seconds: float,
     ) -> dict[str, Any]:
+        if self.on_delta is not None:
+            return self._complete_json_stream(
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                timeout_seconds=timeout_seconds,
+            )
         payload = {
             "model": self.model,
             "messages": [
@@ -108,6 +117,89 @@ class OpenAICompatibleJSONClient:
                 details={"provider": self.name},
                 retryable=True,
             ) from exc
+        return parse_json_content(content, self.name)
+
+    def _complete_json_stream(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        timeout_seconds: float,
+    ) -> dict[str, Any]:
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": self.temperature,
+            "response_format": {"type": "json_object"},
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }
+        parts: list[str] = []
+        usage: dict[str, Any] | None = None
+        try:
+            with httpx.stream(
+                "POST",
+                self._endpoint(),
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+                timeout=timeout_seconds,
+                follow_redirects=False,
+            ) as response:
+                if response.status_code != 200:
+                    body = response.read().decode("utf-8", errors="replace")[:300]
+                    raise AppError(
+                        "AI_PROVIDER_ERROR",
+                        "AI 服务返回错误",
+                        status_code=502,
+                        details={"provider": self.name, "status": response.status_code, "body": body},
+                        retryable=response.status_code >= 500 or response.status_code == 429,
+                    )
+                for line in response.iter_lines():
+                    if not line:
+                        continue
+                    data = line[5:].strip() if line.startswith("data:") else line.strip()
+                    if not data or data == "[DONE]":
+                        continue
+                    try:
+                        chunk = json.loads(data)
+                    except ValueError:
+                        continue
+                    if isinstance(chunk.get("usage"), dict):
+                        usage = chunk["usage"]
+                    choices = chunk.get("choices") or []
+                    if not choices:
+                        continue
+                    delta = choices[0].get("delta") or {}
+                    piece = delta.get("content")
+                    if piece:
+                        parts.append(piece)
+                        if self.on_delta is not None:
+                            self.on_delta(piece)
+        except httpx.HTTPError as exc:
+            raise AppError(
+                "AI_PROVIDER_ERROR",
+                "AI 服务请求失败",
+                status_code=502,
+                details={"provider": self.name, "reason": type(exc).__name__},
+                retryable=True,
+            ) from exc
+        finally:
+            self.last_usage = usage
+        content = "".join(parts)
+        if not content.strip():
+            raise AppError(
+                "AI_PROVIDER_ERROR",
+                "AI 返回内容为空",
+                status_code=502,
+                details={"provider": self.name},
+                retryable=True,
+            )
         return parse_json_content(content, self.name)
 
 
