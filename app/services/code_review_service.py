@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -19,6 +20,7 @@ from app.ai.tasks.code_review import (
     build_code_review_spec,
     get_code_review_provider,
 )
+from app.ai.tools.code_review import CodeReviewToolbox, CodeReviewToolProvider
 from app.core.errors import AppError
 from app.models.practice import CodeEvaluation, CodeSubmission
 from app.models.system import AiRun, Job
@@ -177,6 +179,38 @@ def _set_step(
 def _sync_steps(job: Job, evaluation: CodeEvaluation) -> None:
     evaluation.process_steps_json = copy.deepcopy(job.steps_json or [])
     flag_modified(evaluation, "process_steps_json")
+
+
+def _append_tool_steps(
+    job: Job,
+    evaluation: CodeEvaluation,
+    trace: list[dict[str, Any]],
+) -> None:
+    if not trace:
+        return
+    steps = copy.deepcopy(list(job.steps_json or _initial_steps()))
+    next_order = max((int(item.get("order", 0)) for item in steps), default=0) + 1
+    pending: dict[str, dict[str, Any]] = {}
+    for event in trace:
+        if event.get("type") == "tool_call":
+            call_id = str(event.get("call_id") or f"tool-{next_order}")
+            step = {
+                "order": next_order,
+                "name": f"工具：{event.get('name')}",
+                "status": "running",
+                "detail": json.dumps(event.get("arguments"), ensure_ascii=False)[:400],
+            }
+            steps.append(step)
+            pending[call_id] = step
+            next_order += 1
+        elif event.get("type") == "tool_result":
+            step = pending.get(str(event.get("call_id")))
+            if step is not None:
+                step["status"] = "succeeded" if event.get("ok") else "failed"
+                step["detail"] = str(event.get("summary") or "")[:400]
+    job.steps_json = steps
+    flag_modified(job, "steps_json")
+    _sync_steps(job, evaluation)
 
 
 def _emit_step(job: Job, evaluation: CodeEvaluation, order: int, progress: float) -> None:
@@ -532,21 +566,36 @@ def process_evaluation(
     _emit_step(job, evaluation, 2, 0.35)
 
     payload = _submission_payload(submission)
+    base_provider = get_code_review_provider()
+    provider = (
+        CodeReviewToolProvider(base_provider, CodeReviewToolbox(payload))
+        if hasattr(base_provider, "complete_with_tools")
+        else base_provider
+    )
+    tool_trace: list[dict[str, Any]] = []
+
+    def sink(event: dict[str, Any]) -> None:
+        if event.get("type") in {"tool_call", "tool_result"}:
+            tool_trace.append(event)
+        publish_job_event(
+            job.id,
+            {"evaluation_id": evaluation.id, "job_id": job.id, **event},
+        )
+
     try:
-        result = AIGateway(get_code_review_provider(), db).run(
+        result = AIGateway(provider, db).run(
             build_code_review_spec(),
             payload,
             user=user,
-            event_sink=lambda event: publish_job_event(
-                job.id,
-                {"evaluation_id": evaluation.id, "job_id": job.id, **event},
-            ),
+            event_sink=sink,
         )
     except AppError as exc:
+        _append_tool_steps(job, evaluation, tool_trace)
         _fail(db, evaluation, job, exc.code, exc.message, exc.retryable)
         return
     except Exception as exc:  # noqa: BLE001
         logger.exception("unexpected code review failure")
+        _append_tool_steps(job, evaluation, tool_trace)
         _fail(
             db,
             evaluation,
@@ -564,6 +613,7 @@ def process_evaluation(
         db.rollback()
         return
 
+    _append_tool_steps(job, evaluation, tool_trace)
     _set_step(
         job,
         2,

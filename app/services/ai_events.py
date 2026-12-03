@@ -12,6 +12,7 @@ from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 CHANNEL_PREFIX = "ai:job:"
+_sync_client: redis.Redis | None = None
 
 
 def channel_name(job_id: str) -> str:
@@ -26,9 +27,13 @@ def publish_job_event(job_id: str, event: dict[str, Any]) -> None:
     """
 
     payload = json.dumps(event, ensure_ascii=False, default=str)
+    global _sync_client
     try:
-        client = redis.Redis.from_url(get_settings().redis_url, decode_responses=True)
-        client.publish(channel_name(job_id), payload)
+        if _sync_client is None:
+            _sync_client = redis.Redis.from_url(
+                get_settings().redis_url, decode_responses=True
+            )
+        _sync_client.publish(channel_name(job_id), payload)
     except Exception:  # noqa: BLE001
         logger.warning("failed to publish AI job event", exc_info=True)
 

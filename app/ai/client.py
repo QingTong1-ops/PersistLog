@@ -119,6 +119,72 @@ class OpenAICompatibleJSONClient:
             ) from exc
         return parse_json_content(content, self.name)
 
+    def complete_with_tools(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
+        timeout_seconds: float,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": self.temperature,
+        }
+        if tools:
+            payload["tools"] = tools
+            payload["tool_choice"] = "auto"
+        try:
+            response = httpx.post(
+                self._endpoint(),
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+                timeout=timeout_seconds,
+                follow_redirects=False,
+            )
+        except httpx.HTTPError as exc:
+            raise AppError(
+                "AI_PROVIDER_ERROR",
+                "AI 服务请求失败",
+                status_code=502,
+                details={"provider": self.name, "reason": type(exc).__name__},
+                retryable=True,
+            ) from exc
+        if response.status_code != 200:
+            raise AppError(
+                "AI_PROVIDER_ERROR",
+                "AI 服务返回错误",
+                status_code=502,
+                details={
+                    "provider": self.name,
+                    "status": response.status_code,
+                    "body": response.text[:300],
+                },
+                retryable=response.status_code >= 500 or response.status_code == 429,
+            )
+        try:
+            body = response.json()
+            usage = body.get("usage")
+            self.last_usage = usage if isinstance(usage, dict) else None
+            message = body["choices"][0]["message"]
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise AppError(
+                "AI_PROVIDER_ERROR",
+                "AI 响应结构不正确",
+                status_code=502,
+                details={"provider": self.name},
+                retryable=True,
+            ) from exc
+        return {
+            "content": message.get("content"),
+            "tool_calls": message.get("tool_calls") or [],
+            "finish_reason": body["choices"][0].get("finish_reason"),
+            "usage": self.last_usage,
+        }
+
     def _complete_json_stream(
         self,
         *,

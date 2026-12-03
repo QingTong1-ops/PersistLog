@@ -233,6 +233,8 @@ class AIGateway:
                     self.provider.on_delta = lambda chunk, current=attempt + 1: emit(
                         {"type": "delta", "attempt": current, "text": chunk}
                     )
+                if hasattr(self.provider, "on_event"):
+                    self.provider.on_event = event_sink
                 raw = self.provider.complete_json(
                     system_prompt=system_prompt,
                     user_prompt=spec.build_user_prompt(payload),
@@ -315,6 +317,8 @@ class AIGateway:
             finally:
                 if hasattr(self.provider, "on_delta"):
                     self.provider.on_delta = None
+                if hasattr(self.provider, "on_event"):
+                    self.provider.on_event = None
 
             if quality.decision == "rejected" and attempt < spec.max_retries:
                 last_error = AppError(

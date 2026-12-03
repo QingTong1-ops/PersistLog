@@ -498,3 +498,71 @@ def test_evaluation_events_stream_returns_snapshot_and_done(
         payload = "".join(stream.iter_text())
     assert '"type": "snapshot"' in payload
     assert '"type": "done"' in payload
+
+
+class _FakeToolProvider(_FakeProvider):
+    def complete_with_tools(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
+        timeout_seconds: float,
+    ) -> dict[str, Any]:
+        self.calls += 1
+        if self.calls == 1:
+            return {
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": "call-1",
+                        "type": "function",
+                        "function": {
+                            "name": "search_code",
+                            "arguments": '{"query": "return"}',
+                        },
+                    }
+                ],
+                "finish_reason": "tool_calls",
+                "usage": {"total_tokens": 12},
+            }
+        return {
+            "content": __import__("json").dumps(self.payload),
+            "tool_calls": [],
+            "finish_reason": "stop",
+            "usage": {"total_tokens": 20},
+        }
+
+
+def test_review_agent_records_read_only_tool_steps(
+    client: TestClient, monkeypatch
+) -> None:
+    provider = _FakeToolProvider(_review_payload())
+    monkeypatch.setattr(
+        code_review_service,
+        "get_code_review_provider",
+        lambda: provider,
+    )
+    body = register(client, email="review-tools@example.com")
+    token = body["access_token"]
+    _grant_code_consent(client, token)
+    response = client.post(
+        "/api/v1/practice/submissions",
+        headers=auth_header(token),
+        json=_payload(),
+    )
+    assert response.status_code == 201, response.text
+    evaluation_id = response.json()["latest_evaluation_id"]
+    detail = client.get(
+        f"/api/v1/practice/evaluations/{evaluation_id}",
+        headers=auth_header(token),
+    )
+    assert detail.status_code == 200, detail.text
+    steps = detail.json()["process_steps"]
+    assert any(step["name"] == "工具：search_code" for step in steps)
+    assert any(step["status"] == "succeeded" for step in steps if step["name"].startswith("工具："))
+    job = client.get(
+        f"/api/v1/jobs/{response.json()['latest_job_id']}",
+        headers=auth_header(token),
+    )
+    assert job.status_code == 200
+    assert any(step["name"] == "工具：search_code" for step in job.json()["steps"])

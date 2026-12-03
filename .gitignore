@@ -24,7 +24,7 @@ tmp/
 .tmp/
 .pip-cache/
 .acl-recovery/
-tools/
+/tools/
 pip-*/
 /storage/
 /storage_test/
