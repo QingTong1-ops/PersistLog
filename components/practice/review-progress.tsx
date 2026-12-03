@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui';
 import type { AIRun, ReviewDetail } from '@/lib/practice/types';
+import type { LiveReviewEvent } from '@/lib/practice/events';
 import { Status, dateLabel } from './common';
 import { IS_MOCK } from '@/lib/config/data-source';
 import styles from './practice.module.css';
 
-export function ReviewProgress({ data, refresh, loading }: { data: ReviewDetail; refresh: () => void; loading: boolean }) {
+export function ReviewProgress({ data, refresh, loading, live = [] }: { data: ReviewDetail; refresh: () => void; loading: boolean; live?: LiveReviewEvent[] }) {
   const { selected: attempt, submission } = data;
   const key = 'persistlog:practice:review-ui:' + submission.id + ':' + attempt.id;
   const [choice, setChoice] = useState<boolean | null>(null);
@@ -23,6 +24,7 @@ export function ReviewProgress({ data, refresh, loading }: { data: ReviewDetail;
       <ol>{data.steps.length ? data.steps.map(step => <li key={step.order} data-done={step.status === 'succeeded'}>{step.name} · {step.status === 'succeeded' ? '已完成' : step.status === 'running' ? '进行中' : step.status === 'failed' ? '失败' : '待处理'}{step.detail ? ' · ' + step.detail : ''}</li>) : ['接收题目、自测和复杂度说明', '读取 ' + submission.input.fileName + ' · ' + submission.input.code.split('\n').length + ' 行', '静态分析与自测对照', '整理评分、证据和改进方向'].map((text, i) => <li key={text} data-done={data.progress >= (i + 1) * 25}>{text} · {data.progress >= (i + 1) * 25 ? '已完成' : attempt.status === 'failed' ? '未完成' : '待处理'}</li>)}</ol>
       <p className={styles.muted}>只展示后端读取范围和步骤，不展示或伪造模型内部思维链。</p>
     </details>
+    {live.length > 0 && <LiveEventPanel events={live} />}
     {data.aiRun && <AiRunPanel run={data.aiRun} />}
     <div className={styles.footer}><span className={styles.muted}>最后读取：{dateLabel(data.updatedAt)}</span><Button size="sm" onClick={refresh} disabled={loading}>刷新进度</Button></div>
   </section>;
@@ -49,4 +51,14 @@ function AiRunPanel({ run }: { run: AIRun }) {
     {run.errorCode && <p className={styles.error} role="alert">{run.errorCode}：{run.errorDetail ?? '未提供详情'}</p>}
     <p className={styles.muted}>只展示运行审计与校验结果，不展示或伪造模型内部思维链。</p>
   </details>;
+}
+
+const EVENT_LABELS: Record<string, string> = { attempt_started: '开始尝试', attempt: '尝试结果', quality: '质量校验', done: '评审完成', tool_call: '调用工具', tool_result: '工具结果' };
+function LiveEventPanel({ events }: { events: LiveReviewEvent[] }) {
+  const delta = events.filter(event => event.type === 'delta').map(event => String(event.text ?? '')).join('');
+  const rows = events.filter(event => event.type !== 'delta' && event.type !== 'heartbeat').slice(-8);
+  return <section className={styles.card} aria-live="polite"><div className={styles.head}><div><h3>实时过程</h3><p className={styles.muted}>来自后端事件流；断线时自动退回轮询。</p></div><span className={styles.muted}>{delta ? `已生成 ${delta.length} 字` : '等待事件'}</span></div>
+    {rows.length > 0 && <ul className={styles.list}>{rows.map((event, index) => <li key={index} className={styles.row}><span>{EVENT_LABELS[event.type] ?? event.type}{event.type === 'step' && event.step && typeof event.step === 'object' ? ` · ${String((event.step as { name?: string }).name ?? '')} · ${String((event.step as { status?: string }).status ?? '')}` : ''}{event.type === 'tool_call' && event.name ? ` · ${String(event.name)}` : ''}{event.type === 'tool_result' && event.name ? ` · ${String(event.name)}：${String(event.summary ?? '完成')}` : ''}{event.type === 'attempt' && event.outcome ? ` · ${String(event.outcome)}` : ''}{event.type === 'quality' && event.quality && typeof event.quality === 'object' ? ` · ${String((event.quality as { decision?: string }).decision ?? '')}` : ''}</span></li>)}</ul>}
+    {delta && <details className={styles.process}><summary>模型原始输出（实时）</summary><pre className={styles.answerText}>{delta.slice(-6000)}</pre></details>}
+  </section>;
 }

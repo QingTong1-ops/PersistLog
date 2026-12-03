@@ -6,6 +6,7 @@ import { Button, PageHeader } from '@/components/ui';
 import { withPractice } from '@/lib/practice/service';
 import { usePracticeResource } from '@/lib/practice/use-resource';
 import type { Followup, ReviewDetail, PracticeOverview } from '@/lib/practice/types';
+import { streamReviewEvents, type LiveReviewEvent } from '@/lib/practice/events';
 import { IS_MOCK } from '@/lib/config/data-source';
 import { DemoNotice, ErrorNotice, PracticeBoundary, Status, SubmissionHistory, dateLabel } from './common';
 import { ReviewProgress } from './review-progress';
@@ -21,6 +22,7 @@ function Review({ submissionId, reviewId }: { submissionId: string; reviewId?: s
   const { data, error, loading, refresh } = usePracticeResource(load, processing);
   const [actionError, setActionError] = useState(''), [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false), [range, setRange] = useState<[number, number] | null>(null);
+  const [liveEvents, setLiveEvents] = useState<LiveReviewEvent[]>([]);
   const codeRef = useRef<HTMLPreElement>(null), mutation = useRef(false), retryKey = useRef('');
   async function perform(action: () => Promise<unknown>, message: string) {
     if (mutation.current) return false;
@@ -31,6 +33,7 @@ function Review({ submissionId, reviewId }: { submissionId: string; reviewId?: s
   }
   async function retry() {
     if (mutation.current) return;
+    setLiveEvents([]);
     retryKey.current ||= crypto.randomUUID();
     await perform(async () => {
       const id = await withPractice(api => api.retry(submissionId, retryKey.current));
@@ -45,6 +48,15 @@ function Review({ submissionId, reviewId }: { submissionId: string; reviewId?: s
   }
   const detail = data?.detail, a = detail?.selected, sub = detail?.submission, result = a?.result;
   const running = !!detail && ['pending', 'reviewing'].includes(detail.latest.status);
+  useEffect(() => {
+    if (!running || !detail?.latest.id) return;
+    const controller = new AbortController();
+    void streamReviewEvents(detail.latest.id, event => {
+      setLiveEvents(current => [...current.slice(-200), event]);
+      if (event.type === 'done') refresh();
+    }, controller.signal).catch(() => undefined);
+    return () => controller.abort();
+  }, [detail?.latest.id, running, refresh]);
   return <div className="view"><div className={styles.page}>
     <PageHeader title={sub?.input.title ?? '代码评审'} description="保留本次代码快照，按评审版本查看结果和改进依据。" side={<div className={styles.actions}><Link className="btn btn--secondary" href="/practice">返回提交历史</Link><Button disabled={!data || running || busy} onClick={retry}>重新评审</Button></div>} />
     <DemoNotice />
@@ -52,7 +64,7 @@ function Review({ submissionId, reviewId }: { submissionId: string; reviewId?: s
     {!data && loading && <section className={styles.card} aria-busy="true"><div className="skeleton skeleton--hero" /><p>正在读取代码快照与评审记录…</p></section>}
     {data && detail && a && sub && <>
       {a.id !== detail.latest.id && <p className={styles.notice}>正在查看第 {a.number} 次历史评审；最新为第 {detail.latest.number} 次，状态：<Status value={detail.latest.status} /> <Link href={'/practice/' + submissionId}>查看最新结果</Link></p>}
-      <ReviewProgress key={a.id} data={detail} refresh={refresh} loading={loading} />
+      <ReviewProgress key={a.id} data={detail} refresh={refresh} loading={loading} live={liveEvents} />
       <div className={styles.workspace}>
         <section className={styles.card + ' ' + styles.codeCard}><div className={styles.head}><div><h2>提交的代码</h2><p>{sub.input.fileName} · {sub.input.language} · 只读快照</p></div><Link className="btn btn--secondary btn--sm" href={'/practice/new?copy=' + encodeURIComponent(sub.id)}>修改并新建提交</Link></div>
           <div className={styles.codeArea}><pre ref={codeRef} className={styles.code} tabIndex={0} aria-label="本次提交的只读代码">{sub.input.code.split('\n').map((line, i) => <span key={i} className={styles.codeLine} data-line={i + 1} data-highlight={!!range && i + 1 >= range[0] && i + 1 <= range[1]} tabIndex={-1}><span className={styles.lineNumber} aria-hidden="true">{i + 1}</span>{line || ' '}{'\n'}</span>)}</pre></div>

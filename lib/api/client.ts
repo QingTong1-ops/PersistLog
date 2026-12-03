@@ -189,6 +189,54 @@ export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Prom
   return (await response.json()) as T;
 }
 
+/**
+ * Read a server-sent event stream with the in-memory access token.
+ * EventSource cannot attach an Authorization header, so the review page uses
+ * fetch + ReadableStream and falls back to normal polling on failure.
+ */
+export async function* streamSSE(path: string, signal?: AbortSignal): AsyncGenerator<Record<string, unknown>> {
+  if (IS_MOCK) throw new Error("Mock mode does not stream backend events.");
+  const open = () => {
+    const headers = new Headers({ Accept: "text/event-stream" });
+    const token = getAccessToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    return fetch(`${API_BASE_URL}${path}`, { headers, credentials: "include", cache: "no-store", signal });
+  };
+  let response = await open();
+  if (response.status === 401) {
+    const token = await refreshSession();
+    if (token) response = await open();
+  }
+  if (!response.ok || !response.body) throw await readError(response);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split("\n\n");
+      buffer = blocks.pop() ?? "";
+      for (const block of blocks) {
+        const data = block
+          .split("\n")
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trim())
+          .join("\n");
+        if (!data) continue;
+        try {
+          yield JSON.parse(data) as Record<string, unknown>;
+        } catch {
+          // Ignore malformed frames; the next frame or polling still works.
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export function jsonBody(value: unknown): string {
   return JSON.stringify(value);
 }
