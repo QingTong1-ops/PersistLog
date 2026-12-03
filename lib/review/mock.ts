@@ -61,7 +61,7 @@ export function createMockReview(storage: Storage, owner: string, context: () =>
     if (!key.trim()) throw new ReviewError('VALIDATION', '缺少操作标识，请重试。');
     const previous = db.operations[key]; if (!previous) return null; if (previous.signature !== signature(value)) throw new ReviewError('CONFLICT', '重复操作的内容不同，请读取最新状态。'); return previous.result;
   }
-  function currentItem(session: ReviewSession, id: string) { const item = session.items.find(value => value.mistakeId === id); if (!item) throw new ReviewError('NOT_FOUND', '这道题不属于当前复习会话。'); return item; }
+  function currentItem(session: ReviewSession, id: string) { const item = session.items.find(value => value.itemId === id || value.mistakeId === id); if (!item) throw new ReviewError('NOT_FOUND', '这道题不属于当前复习会话。'); return item; }
   function ensureToday(session: ReviewSession) { if (session.businessDate !== context().businessDate) throw new ReviewError('EXPIRED', '业务日期已变化；请返回错题库重新开始今日复习。'); }
   return {
     overview(filter: { knowledge: MistakeFilter; errorType: ErrorTypeFilter; page: number }): ReviewOverview {
@@ -70,7 +70,7 @@ export function createMockReview(storage: Storage, owner: string, context: () =>
       const completedToday = db.history.filter(item => item.createdAt.slice(0, 10) === context().businessDate).length;
       const usedMinutes = db.history.filter(item => item.createdAt.slice(0, 10) === context().businessDate).reduce(sum => sum + 5, 0);
       const capacityLimitMinutes = Math.floor(context().capacityMinutes * db.settings.capacityPercent / 100);
-      return { items: copy(selected.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)), totalDue: allDue.length, filteredDue: selected.length, completedToday, remainingDue: Math.max(0, allDue.length - completedToday), dailyLimit: db.settings.dailyLimit, capacityMinutes: context().capacityMinutes, capacityLimitMinutes, usedMinutes, page: safePage, pageSize: PAGE_SIZE, totalPages };
+      return { items: copy(selected.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)), totalDue: allDue.length, filteredDue: selected.length, completedToday, remainingDue: Math.max(0, allDue.length - completedToday), dailyLimit: db.settings.dailyLimit, capacityMinutes: context().capacityMinutes, capacityLimitMinutes, usedMinutes, page: safePage, pageSize: PAGE_SIZE, totalPages, knowledgeOptions: [{ id: 'network', name: '计算机网络' }, { id: 'jvm', name: 'JVM' }, { id: 'project', name: '项目表达' }], questionTypes: ['concept', 'boundary', 'expression'] };
     },
     detail(id: string): ReviewDetail { const db = read(); return { mistake: copy(mistakeOf(db, id)), reviewHistory: copy(db.history.filter(item => item.mistakeId === id)) }; },
     settings(): ReviewSettings { return copy(read().settings); },
@@ -91,7 +91,7 @@ export function createMockReview(storage: Storage, owner: string, context: () =>
     startSession(filter: { knowledge: MistakeFilter; errorType: ErrorTypeFilter }, key: string): ReviewSnapshot {
       const db = read(), cached = idempotent(db, key, { action: 'start-session', filter }); if (cached) return snapshot(db, sessionOf(db, cached));
       const candidates = filtered(filter), capacityLimit = Math.floor(context().capacityMinutes * db.settings.capacityPercent / 100), available = Math.max(0, Math.min(db.settings.dailyLimit, Math.floor((capacityLimit - db.history.filter(item => item.createdAt.slice(0, 10) === context().businessDate).length * 5) / 5)));
-      const items = candidates.slice(0, available), session: ReviewSession = { id: makeId(), businessDate: context().businessDate, timezone: context().timezone, itemIds: items.map(item => item.id), currentIndex: 0, items: items.map(item => ({ mistakeId: item.id, recallDraft: { text: '', version: 0, savedAt: null }, recalledAnswer: null, revealed: false, rating: null, historyId: null })), createdAt: iso(), completedAt: items.length ? null : iso(), settingsVersion: db.settings.version, skippedReason: candidates.length > items.length ? `当前配额最多安排 ${items.length} 道，剩余 ${candidates.length - items.length} 道保留到后续。` : null };
+      const items = candidates.slice(0, available), session: ReviewSession = { id: makeId(), businessDate: context().businessDate, timezone: context().timezone, itemIds: items.map(item => item.id), currentIndex: 0, items: items.map(item => ({ itemId: item.id, mistakeId: item.id, recallDraft: { text: '', version: 0, savedAt: null }, recalledAnswer: null, revealed: false, rating: null, historyId: null })), createdAt: iso(), completedAt: items.length ? null : iso(), settingsVersion: db.settings.version, skippedReason: candidates.length > items.length ? `当前配额最多安排 ${items.length} 道，剩余 ${candidates.length - items.length} 道保留到后续。` : null };
       db.sessions.push(session); db.operations[key] = { signature: signature({ action: 'start-session', filter }), result: session.id }; write(db); return snapshot(db, session);
     },
     session(id: string): ReviewSnapshot { const db = read(), session = sessionOf(db, id); return snapshot(db, session); },

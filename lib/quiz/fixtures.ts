@@ -16,8 +16,9 @@ const REFERENCES: Record<string, string[]> = {
 export function demoFeedback(question: QuizQuestion, answerId: string, mistakeId: string | null): QuizFeedback {
   return { answerId, answerVersion: 1,
     summary: '示例反馈：尝试先给出结论，再用一个边界场景解释。此文案为预置示例，与输入内容无关。',
-    dimensions: [{ label: '准确性', detail: '检查关键概念与发生条件是否对应。' }, { label: '完整性', detail: '补充失败分支与适用边界。' }, { label: '结构表达', detail: '按结论、依据、例子的顺序组织。' }],
+    dimensions: [{ label: '准确性', detail: '检查关键概念与发生条件是否对应。', score: 72 }, { label: '完整性', detail: '补充失败分支与适用边界。', score: 68 }, { label: '结构表达', detail: '按结论、依据、例子的顺序组织。', score: 75 }],
     reference: REFERENCES[question.id] ?? ['说明结论、依据与边界场景。'],
     followup: '如果这一方案的关键步骤失败，你会如何观察并恢复？', mistakeId,
+    status: 'succeeded', error: null,
   };
 }

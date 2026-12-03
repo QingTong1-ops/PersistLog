@@ -29,6 +29,7 @@ import { useAuth } from "@/lib/auth/auth-provider";
 import { live, type Consent } from "@/lib/api/live";
 import { cn } from "@/lib/utils";
 import { ReviewPanel } from './review-panel';
+import { IS_MOCK } from '@/lib/config/data-source';
 
 type SettingsTab = "profile" | "notifications" | "ai" | "data" | "review";
 
@@ -745,8 +746,8 @@ function AIPanel() {
   return (
     <section className="card settings-panel">
       <PanelHead title="AI 授权" description="按用途管理授权；计划解析不包含代码评审或回答反馈。" />
-      <div className="settings-section"><div className="settings-section__title"><h3>代码静态评审</h3></div><p>代码评审采用逐次提交确认，不复用计划解析授权。目前仅在 Mock 中演示，本地保存代码与说明，不发送给第三方 AI。真实服务与授权接口尚未接入。</p><Link className="card__link" href="/practice">查看代码练习 →</Link></div>
-      <div className="settings-section"><div className="settings-section__title"><h3>每日提问反馈</h3></div><p>回答与追问分别在提交前确认反馈用途，默认不勾选。当前仅在 Mock 中本地保存，并展示预置反馈，不发送给第三方 AI；真实授权与反馈接口待接入。</p><Link className="card__link" href="/quiz">查看每日提问 →</Link></div>
+      <div className="settings-section"><div className="settings-section__title"><h3>代码静态评审</h3></div><p>代码评审采用逐次提交确认，不复用计划解析授权。{IS_MOCK ? '目前仅在 Mock 中演示，本地保存代码与说明，不发送给第三方 AI。' : '提交前需要单独开启代码静态评审授权，评审结果由后端异步生成。'}</p><Link className="card__link" href="/practice">查看代码练习 →</Link></div>
+      <div className="settings-section"><div className="settings-section__title"><h3>每日提问反馈</h3></div><p>回答与追问分别在提交前确认反馈用途，默认不勾选。{IS_MOCK ? '当前仅在 Mock 中本地保存，并展示预置反馈，不发送给第三方 AI。' : '需要开启每日提问反馈授权，反馈由后端异步生成并保存。'}</p><Link className="card__link" href="/quiz">查看每日提问 →</Link></div>
       <P3ConsentPanel />
       <div className="settings-section">
         <div className="settings-section__title">

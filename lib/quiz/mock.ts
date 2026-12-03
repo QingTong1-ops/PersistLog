@@ -1,5 +1,5 @@
 import { DEMO_QUESTIONS, demoFeedback } from './fixtures';
-import { QuizError, type QuizAnswer, type QuizQuestion, type QuizSession, type QuizSnapshot, type QuizSubmit, type QuizWrite, type TimerAction } from './types';
+import { QuizError, type QuizAnswer, type QuizFollowup, type QuizQuestion, type QuizSession, type QuizSnapshot, type QuizSubmit, type QuizWrite, type TimerAction } from './types';
 import { validateQuizText } from './validation';
 
 export const QUIZ_STORAGE_KEY = 'persistlog:mock:quiz:v1';
@@ -27,7 +27,24 @@ export function createMockQuiz(storage: Storage, owner: string, context: () => C
     catch { throw new QuizError('STORAGE', '无法读取演示数据，请使用右下角“重置演示”后重试。'); }
     if (!db || db.owner !== owner) { db = { version: 1, owner, sessions: [], operations: {}, mistakes: [] }; write(db); }
     if (db.version !== 1 || !Array.isArray(db.sessions) || !Array.isArray(db.mistakes) || !db.operations) throw new QuizError('STORAGE', '演示数据格式不兼容，请重置演示。');
+    migrate(db);
     return db;
+  }
+  function migrate(db: Database) {
+    // Older demo snapshots only had a single follow-up. Upgrade in place so a
+    // preview tab does not lose saved answers after the model change.
+    for (const session of db.sessions) for (const answer of session.answers) {
+      answer.feedback.dimensions = (answer.feedback.dimensions ?? []).map(item => ({ ...item, score: item.score ?? null }));
+      if (answer.feedback.status === undefined) answer.feedback.status = 'succeeded';
+      if (answer.feedback.error === undefined) answer.feedback.error = null;
+      if (!Array.isArray(answer.followups)) {
+        const existing = answer.followup;
+        answer.followups = [{ id: answer.id + '-followup', question: answer.feedback.followup, draft: existing?.draft ?? { text: '', version: 0, savedAt: null }, submitted: existing?.submitted ? { ...existing.submitted, score: null } : null, feedbackStatus: existing?.submitted ? 'succeeded' : null, feedbackError: null }];
+      }
+      if (answer.followups.length) answer.followup = answer.followups[0];
+      if (answer.feedbackStatus === undefined) answer.feedbackStatus = 'succeeded';
+      if (answer.feedbackError === undefined) answer.feedbackError = null;
+    }
   }
   function sessionOf(db: Database, id: string) {
     const session = db.sessions.find(s => s.id === id);
@@ -100,9 +117,10 @@ export function createMockQuiz(storage: Storage, owner: string, context: () => C
       // Explicit fixture choice, never a score inferred from user input.
       const mistakeId = question.id === 'http-cache' || question.id === 'jvm-pool' ? makeId() : null;
       const feedback = demoFeedback(question, answerId, mistakeId);
+      const followups: QuizFollowup[] = [{ id: makeId(), question: feedback.followup, draft: { text: '', version: 0, savedAt: null }, submitted: null, feedbackStatus: null, feedbackError: null }];
       const answer: QuizAnswer = { id: answerId, questionId: question.id, version: 1, text: input.text.trim(), submittedAt: iso(),
         consent: { scope: 'quiz_feedback_demo', version: '1', grantedAt: iso() }, feedback,
-        followup: { draft: { text: '', version: 0, savedAt: null }, submitted: null } };
+        feedbackStatus: 'succeeded', feedbackError: null, followups, followup: followups[0] };
       session.answers.push(answer);
       if (mistakeId) db.mistakes.push({ id: mistakeId, sessionId: session.id, questionId: question.id, answerId, answerVersion: 1, originalAnswer: answer.text, reference: feedback.reference });
       db.operations[input.key] = { signature, sessionId: session.id }; write(db); return snapshot(session);
@@ -110,9 +128,11 @@ export function createMockQuiz(storage: Storage, owner: string, context: () => C
     saveFollowup(input: QuizWrite): QuizSnapshot {
       const db = read(), session = sessionOf(db, input.sessionId); ensureToday(session);
       const answer = followupOf(session, input.questionId);
-      if (answer.followup.submitted) throw new QuizError('CONFLICT', '追问已提交，不覆盖已保存的追问回答。');
-      checkText(input.text, false); checkVersion(answer.followup.draft.version, input.version);
-      answer.followup.draft = { text: input.text, version: input.version + 1, savedAt: iso() };
+      const followup = answer.followups[0];
+      if (followup.submitted) throw new QuizError('CONFLICT', '追问已提交，不覆盖已保存的追问回答。');
+      checkText(input.text, false); checkVersion(followup.draft.version, input.version);
+      followup.draft = { text: input.text, version: input.version + 1, savedAt: iso() };
+      answer.followup = answer.followups[0];
       write(db); return snapshot(session);
     },
     submitFollowup(input: QuizSubmit): QuizSnapshot {
@@ -120,11 +140,16 @@ export function createMockQuiz(storage: Storage, owner: string, context: () => C
       const cached = duplicate(db, input.key, signature); if (cached) return cached;
       const session = sessionOf(db, input.sessionId); ensureToday(session);
       const answer = followupOf(session, input.questionId); checkText(input.text, true); checkConsent(input.consent);
-      if (answer.followup.submitted) throw new QuizError('CONFLICT', '追问已提交，不覆盖已有反馈。');
-      checkVersion(answer.followup.draft.version, input.version);
-      answer.followup.submitted = { text: input.text.trim(), submittedAt: iso(), feedback: '追问示例反馈：补充可观测指标、重试边界和恢复后的验证方法。此内容为预置示例，与输入无关。' };
+      const followup = answer.followups[0];
+      if (followup.submitted) throw new QuizError('CONFLICT', '追问已提交，不覆盖已有反馈。');
+      checkVersion(followup.draft.version, input.version);
+      followup.submitted = { text: input.text.trim(), submittedAt: iso(), score: null, feedback: '追问示例反馈：补充可观测指标、重试边界和恢复后的验证方法。此内容为预置示例，与输入无关。' };
+      followup.feedbackStatus = 'succeeded';
+      answer.followup = answer.followups[0];
       db.operations[input.key] = { signature, sessionId: session.id }; write(db); return snapshot(session);
     },
+    retryFeedback(sessionId: string, _answerId: string): QuizSnapshot { return snapshot(sessionOf(read(), sessionId)); },
+    retryFollowup(sessionId: string, _followupId: string): QuizSnapshot { return snapshot(sessionOf(read(), sessionId)); },
     timer(id: string, action: TimerAction, version: number): QuizSnapshot {
       const db = read(), session = sessionOf(db, id); ensureToday(session);
       const timer = session.timer; checkVersion(timer.version, version);

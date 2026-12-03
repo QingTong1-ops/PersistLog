@@ -29,12 +29,12 @@ export function createMockPractice(storage: Storage, owner: string, clock = () =
       evidence: [{ id: 'evidence-1', fileName: input.fileName, start, end, snippet: lines.slice(start - 1, end).join('\n'),
         explanation: '演示证据定位：检查此处的读取分支是否覆盖过期、空值等边界；并非对当前代码的真实诊断。' }],
       improvements: [
-        { id: 'improve-1', title: '补齐边界自测', method: '明确空输入、过期值的预期行为。', verification: '补充一个失败用例与修正后的自测记录。', completed: false },
-        { id: 'improve-2', title: '说明复杂度取舍', method: '将关键操作与复杂度说明对应。', verification: '逐项解释查询、写入与淘汰成本。', completed: false },
-        { id: 'improve-3', title: '记录修改依据', method: '保留原方案与改动理由。', verification: '新提交附上变更及验证说明。', completed: false },
+        { id: 'improve-1', title: '补齐边界自测', method: '明确空输入、过期值的预期行为。', verification: '补充一个失败用例与修正后的自测记录。', completed: false, version: 1 },
+        { id: 'improve-2', title: '说明复杂度取舍', method: '将关键操作与复杂度说明对应。', verification: '逐项解释查询、写入与淘汰成本。', completed: false, version: 1 },
+        { id: 'improve-3', title: '记录修改依据', method: '保留原方案与改动理由。', verification: '新提交附上变更及验证说明。', completed: false, version: 1 },
       ],
-      followups: [{ id: 'followup-1', question: '你会如何设计边界用例来验证这份代码？', answer: '' },
-        { id: 'followup-2', question: '如果输入规模增加，你会重新考虑哪个设计取舍？', answer: '' }],
+      followups: [{ id: 'followup-1', question: '你会如何设计边界用例来验证这份代码？', answer: '', version: 1 },
+        { id: 'followup-2', question: '如果输入规模增加，你会重新考虑哪个设计取舍？', answer: '', version: 1 }],
     };
   }
   function attempt(input: SubmissionInput, number: number, createdAt: string, status: ReviewAttempt['status'] = 'pending', score = 76): ReviewAttempt {
@@ -135,7 +135,7 @@ export function createMockPractice(storage: Storage, owner: string, clock = () =
     detail(id: string, reviewId?: string): ReviewDetail {
       const sub = find(read(), id), a = selected(sub, reviewId), latest = selected(sub);
       const progress = a.status === 'pending' ? 0 : a.status === 'reviewing' ? Math.min(95, Math.round((clock() - Date.parse(a.createdAt)) / 80)) : a.status === 'failed' ? 35 : 100;
-      return clone({ submission: sub, selected: a, latest, progress, updatedAt: iso(),
+      return clone({ submission: sub, selected: a, latest, progress, updatedAt: iso(), steps: [],
         stage: a.status === 'failed' ? '演示处理失败' : progress === 100 ? '演示评审结束' : progress < 30 ? '接收代码快照（模拟）' : progress < 65 ? '静态分析与自测对照（模拟）' : '整理证据与反馈（模拟）' });
     },
     retry(id: string, key: string): string {
@@ -146,17 +146,19 @@ export function createMockPractice(storage: Storage, owner: string, clock = () =
       db.operations[key] = { signature, result: a.id }; write(db); return a.id;
     },
     improve(id: string, reviewId: string, itemId: string, completed: boolean, version: number) {
-      const db = read(), a = selected(find(db, id), reviewId); checkVersion(a.version, version);
+      const db = read(), a = selected(find(db, id), reviewId);
       const item = a.result?.improvements.find(i => i.id === itemId);
       if (!item) throw new PracticeError('NOT_FOUND', '找不到这条改进项。');
-      item.completed = completed; a.version++; write(db);
+      if (item.version !== version && a.version !== version) throw new PracticeError('CONFLICT', '改进项版本已变化，请读取最新评审。');
+      item.completed = completed; item.version++; a.version++; write(db);
     },
     answer(id: string, reviewId: string, questionId: string, answer: string, version: number) {
       if (!answer.trim()) throw new PracticeError('VALIDATION', '请填写回答后再保存。');
-      const db = read(), a = selected(find(db, id), reviewId); checkVersion(a.version, version);
+      const db = read(), a = selected(find(db, id), reviewId);
       const question = a.result?.followups.find(q => q.id === questionId);
       if (!question) throw new PracticeError('NOT_FOUND', '找不到这条追问。');
-      question.answer = answer; a.version++; write(db);
+      if (question.version !== version && a.version !== version) throw new PracticeError('CONFLICT', '追问版本已变化，请读取最新评审。');
+      question.answer = answer; question.version++; a.version++; write(db);
     },
     statistics(days: 7 | 30): CodeStatistics {
       const db = read(), dates = Array.from({ length: days }, (_, i) => new Date(clock() + 8 * 3600000 - (days - 1 - i) * 86400000).toISOString().slice(0, 10));

@@ -1,5 +1,5 @@
-export type MistakeFilter = 'all' | 'network' | 'jvm' | 'project';
-export type ErrorTypeFilter = 'all' | 'concept' | 'boundary' | 'expression';
+export type MistakeFilter = string;
+export type ErrorTypeFilter = string;
 export type ReviewRating = 'wrong' | 'unsure' | 'correct';
 export type ReviewPriority = 'due-first' | 'alternate';
 
@@ -28,7 +28,7 @@ export interface MistakeRecord {
   title: string;
   knowledge: MistakeFilter;
   knowledgeLabel: string;
-  errorType: Exclude<ErrorTypeFilter, 'all'>;
+  errorType: string;
   errorTypeLabel: string;
   source: MistakeSource;
   stage: number;
@@ -51,6 +51,8 @@ export interface ReviewOverview {
   page: number;
   pageSize: number;
   totalPages: number;
+  knowledgeOptions: { id: string; name: string }[];
+  questionTypes: string[];
 }
 export interface ReviewDetail {
   mistake: MistakeRecord;
@@ -69,6 +71,7 @@ export interface ReviewHistory {
   recallAnswer: string;
 }
 export interface ReviewSessionItem {
+  itemId: string;
   mistakeId: string;
   recallDraft: { text: string; version: number; savedAt: string | null };
   recalledAnswer: string | null;

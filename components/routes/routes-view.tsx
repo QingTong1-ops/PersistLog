@@ -85,7 +85,7 @@ export function RoutesView({ demoState }: { demoState?: string }) {
         description={loading ? "正在读取路线、阶段和任务…" : "按阶段和周组织任务，持续跟踪路线进度。"}
         side={
           <>
-            <Link className="btn btn--secondary btn--sm" href="/routes/generate">路线生成（待开放）</Link>
+            <Link className="btn btn--secondary btn--sm" href="/routes/generate">路线生成</Link>
             <Button variant="secondary" size="sm" onClick={() => setNewRouteOpen(true)}>
               <Plus className="icon" aria-hidden="true" />
               新建路线
@@ -216,9 +216,9 @@ export function RoutesView({ demoState }: { demoState?: string }) {
                       计划 <b>{route.plannedMinutes.toLocaleString()}</b> 分钟
                     </span>
                     <span className={routeLate > 0 ? "text-risk" : undefined}>
-                      {`预测 ${formatShortDate(route.forecast)}${
+                      {route.forecast ? `预测 ${formatShortDate(route.forecast)}${
                         routeLate > 0 ? ` · 晚 ${routeLate} 天` : " · 按目标"
-                      }`}
+                      }` : "预测待计算"}
                     </span>
                   </div>
                 </div>

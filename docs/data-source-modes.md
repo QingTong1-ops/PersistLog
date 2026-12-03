@@ -38,11 +38,11 @@ API 错误不触发模式切换；Mock 未实现请求返回 501；Mock 不配�
 
 ## 4. P2/P3 后续接入
 
-P2 已使用 `lib/practice/repository.ts` 的异步接口和 `service.ts` 数据边界。`mock.ts` 保存演示草稿/快照/多次评审；`live.ts` 的 `getLivePractice()` 仍明确抛出 NOT_CONNECTED，未填写后端 URL。后端就绪后实现 Live repository，并开放 `PRACTICE_LIVE_AVAILABLE`，不会让错误自动回退为 Mock。
+P2 使用 `lib/practice/repository.ts` 的异步接口和 `service.ts` 数据边界。`mock.ts` 保存演示草稿/快照/多次评审；`live.ts` 已实现真实 `/practice`、`/dashboard/code-trends`、`/jobs` 和 `/consents` 调用，`PRACTICE_LIVE_AVAILABLE=true`，失败不会回退 Mock。
 
 P2 演示存储键 `persistlog:mock:practice:v1` 按当前演示身份隔离；全局“重置演示”同时清除 P2 草稿、提交和过程摘要偏好。P2 模拟进度、评分与统计由该 Mock 数据源返回，页面不按原型公式生成真实评审。
 
-2026-11-27：P3 每日提问使用 `lib/quiz/repository.ts` / `service.ts`；错题、复习设置与复习会话使用 `lib/review/repository.ts` / `service.ts`；路线生成与草案使用 `lib/route-generation/repository.ts` / `service.ts`；能力证据使用 `lib/capability/repository.ts` / `service.ts`，同样由命令选择数据源。`persistlog:mock:quiz:v1`、`persistlog:mock:review:v1`、`persistlog:mock:route-generation:v1` 分别保存本地演示状态；能力看板 Mock 为只读固定数据，不保存用户评估。重置演示会清除三类会话数据。Live 的 `getLiveQuiz()` / `getLiveReview()` / `getLiveRouteGeneration()` / `getLiveCapability()` 仍抛出 NOT_CONNECTED，不发起猜测的 P3 请求。后端 OpenAPI 已出现相关路径，但前端 Live 适配和真实联调尚未完成。P3-07～08 实测范围见 [P3 路线 Mock 验收](p3-route-mock-acceptance.md)，P3-09 见 [P3 能力 Mock 验收](p3-capability-mock-acceptance.md)。
+2026-11-27：P3 每日提问使用 `lib/quiz/repository.ts` / `service.ts`；错题、复习设置与复习会话使用 `lib/review/repository.ts` / `service.ts`；路线生成与草案使用 `lib/route-generation/repository.ts` / `service.ts`；能力证据使用 `lib/capability/repository.ts` / `service.ts`，同样由命令选择数据源。`persistlog:mock:quiz:v1`、`persistlog:mock:review:v1`、`persistlog:mock:route-generation:v1` 分别保存本地演示状态；能力看板 Mock 为只读固定数据，不保存用户评估。重置演示会清除三类会话数据。Live 的 `getLiveQuiz()` / `getLiveReview()` / `getLiveRouteGeneration()` / `getLiveCapability()` 已接入真实 P3 端点；2026-12-03 完成主链联调，失败不回退 Mock。P3-07～08 实测范围见 [P3 路线 Mock 验收](p3-route-mock-acceptance.md)，P3-09 见 [P3 能力 Mock 验收](p3-capability-mock-acceptance.md)。
 
 统一使用本全局模式，不新增页面路由参数或 P2/P3 环境开关。每个领域保留稳定前端数据接口，Mock 数据与模拟状态变化集中在领域适配器；真实 DTO 与前端模型通过 API 层映射。
 

@@ -1,12 +1,12 @@
 # 恒序 persistLog · Frontend
 
-**当前状态**：P1 保留现有实现；P2 代码提交、评审与看板已完成 Mock 页面工程化；P3 已推进至 P3-09，每日提问、错题复习、复习设置、复习会话、路线草案和能力证据可用 Mock 预览，仅综合收尾与 Live 适配待完成。视觉遵循 `docs/frontend-design-guidelines.md`。
+**当前状态**：P1 保留现有实现；P2 代码练习、提交、异步评审、改进/追问和代码趋势已接入真实后端；P3 每日提问、错题复习、复习设置、路线生成与确认、能力证据已完成 Live 主链联调（2026-12-03）。视觉遵循 `docs/frontend-design-guidelines.md`。
 
 **技术栈**：Next.js 16（App Router）+ React 19 + TypeScript；当前工程仍通过 `uwp_components` 承载旧版视觉适配
 
 **数据状态**：由启动/构建命令选择全项目 Mock 或 Live。默认 Live；Mock 包含 P1 演示登录与数据，不依赖后端；Live 失败不会回退为示例。
 
-**日期**：2026-11-20
+**日期**：2026-12-03
 
 **远程仓库**：<https://github.com/QingTong1-ops/PersistLog.git>
 
@@ -118,13 +118,13 @@ pnpm dev:live
 | `/settings/notifications` | 企业微信推送 | 渠道/偏好/Outbox 真实读取；创建/测试/删除已接 |
 | `/settings/ai` | AI 授权 | 真实 `PUT /consents`（通过 store） |
 | `/settings/data` | 数据与账号 | 退出登录、会话刷新真实 |
-| `/practice` | P2 代码练习 / 分页提交历史 | Mock 已实现；Live 待接入 |
-| `/practice/new` | P2 代码文件、自测、草稿与提交 | Mock 已实现；不执行或上传代码 |
-| `/practice/[id]` | P2 独立评审 / 证据 / 改进 / 追问 / 历史 | Mock 异步演示；Live 待接入 |
-| `/quiz` | P3 每日提问 / 草稿 / 反馈 / 追问 / 计时 / 回顾 | Mock 已实现；Live 待接入 |
-| `/mistakes` | P3 错题与复习 | Mock 已实现列表、筛选、详情、复习会话；Live 待接入 |
-| `/settings/review` | P3 复习设置 | Mock 已实现校验、预览、保存、恢复默认；Live 待接入 |
-| `/routes/generate` | P3 诊断与路线生成 | Mock 已实现输入、异步诊断、草案预览、锁定/调整/确认；Live 待接入 |
+| `/practice` | P2 代码练习 / 分页提交历史 | Live 已接入真实分页、筛选、下一任务与改进项 |
+| `/practice/new` | P2 代码文件、自测、草稿与提交 | Live 已接入服务端草稿、不可变提交与 AI 授权 |
+| `/practice/[id]` | P2 独立评审 / 证据 / 改进 / 追问 / 历史 | Live 已接入异步评审轮询、五维评分、证据、改进与追问 |
+| `/quiz` | P3 每日提问 / 草稿 / 反馈 / 追问 / 计时 / 回顾 | Live 已接入生成轮询、反馈轮询、重试、多追问与计时 |
+| `/mistakes` | P3 错题与复习 | Live 已接入列表、服务端知识点筛选、详情与复习会话写入 |
+| `/settings/review` | P3 复习设置 | Live 已接入预览、版本化保存、恢复默认 |
+| `/routes/generate` | P3 诊断与路线生成 | Live 已接入异步生成、草案预览、锁定、局部调整与确认 |
 
 ### P2 预览路径
 
@@ -269,7 +269,7 @@ Store 从空状态加载所选适配器；Live 网络错误保留错误或已读
 
 ## 6. 验证
 
-最新 P3 能力检查点验证（2026-11-27）：lint、双模式 build/typecheck、43 项领域测试、双模式各 18 路由冒烟、P3 提问/复习/路线/能力与 P2 无头浏览器主链通过。具体范围及未完成项见 `docs/p3-capability-mock-acceptance.md`；没有进行 P3 Live 联调。
+最新真实联调验证（2026-12-03，macOS + MySQL 3306 + Redis 6379 + 真实 DeepSeek）：双模式 build/typecheck、43 项领域测试、P2/P3 无头浏览器验收、真实后端 P1–P3 主链均通过。逐项证据、修复与遗留项见 `docs/live-integration-acceptance.md`。
 
 以下为历史 P1 联调记录（本地后端 8000 + 前端 3000），不是本轮重跑：
 
@@ -317,8 +317,9 @@ pnpm build       # 通过
 1. 引导步骤 3 的文件选择仍是占位，导入在 `/import` 完成。
 2. 企微测试发送需要有效 Webhook；`send_time` 已存储但定时调度仍按后端默认时间。
 3. P2 已有可选无头浏览器流程验收；P1 全量真实接口 E2E 和 CI 仍待补充。
-4. 时间戳仍按 UTC 解析（后端当前不带 `Z`）。
-5. P2 和 P3-03～09 已完成 Mock 页面验证，未做真实接口联调；P3 综合收尾仍待完成。不能把预置反馈、演示调度、演示路线、能力准备度或演示评分当作真实结论。
+4. 真实 AI 输出存在偶发 JSON/质量门禁失败；前端已提供反馈重试和重新评审入口，但路线生成失败后需手动重新生成。
+5. P2/P3 Live 主链已完成，但权限越权、跨时区、并发冲突和多标签页的异常回归仍待补；不能用 Mock 预置反馈、演示调度或演示评分代替真实结论。
+6. 后端 MySQL 连接已统一使用 UTC 会话时区；历史本地库中未迁移的旧时间戳可能仍偏移 8 小时。
 
 ---
 
@@ -328,8 +329,8 @@ pnpm build       # 通过
 2. 补 Playwright：登录 → 导入 → 今日完成 → 看板 → 设置；CI 跑 lint/typecheck/build/E2E。
 3. 接真实企微 Webhook 验证测试发送、失败重试、Outbox。
 4. 补生产部署配置：同源反向代理、HTTPS Cookie、CORS 白名单与监控。
-5. 收集 P2 Mock 页面意见，后端契约交付后接入 Live；继续补齐 P1 真实使用记录。
-6. 继续 P3-10：真实接口适配、三条闭环联调和阶段综合收尾。
+5. 继续补齐 P1 真实使用记录和 P2/P3 异常回归（权限、时区、并发、多标签页）。
+6. P3-10 剩余：跨模块异常/权限回归、真实模型质量样本与阶段发布记录。
 
 ---
 
@@ -355,7 +356,7 @@ git branch -vv
 | [docs/architecture.md](docs/architecture.md) | 技术架构、数据流、API 接入方式 |
 | [docs/data-source-modes.md](docs/data-source-modes.md) | 全项目启动/构建模式、P1 Mock 覆盖和验证记录 |
 | [docs/p2-engineering-plan.md](docs/p2-engineering-plan.md) | P2 任务计划与 Mock/Live 接入步骤 |
-| [docs/p2-contract-matrix.md](docs/p2-contract-matrix.md) | P2 页面与接口能力映射，Live 待接入边界 |
+| [docs/p2-contract-matrix.md](docs/p2-contract-matrix.md) | P2 页面与真实端点映射、Live 适配与写入版本域 |
 | [docs/p2-mock-acceptance.md](docs/p2-mock-acceptance.md) | P2 Mock 实现、测试复现、浏览器验证与剩余边界 |
 | [docs/p3-engineering-plan.md](docs/p3-engineering-plan.md) | P3 任务计划与 Mock/Live 接入步骤 |
 | [docs/p3-contract-matrix.md](docs/p3-contract-matrix.md) | P3 五组能力矩阵、后端复核与未定契约 |
@@ -363,7 +364,8 @@ git branch -vv
 | [docs/p3-review-mock-acceptance.md](docs/p3-review-mock-acceptance.md) | P3-04～06 错题、设置、复习会话 Mock 实现与验收 |
 | [docs/p3-route-mock-acceptance.md](docs/p3-route-mock-acceptance.md) | P3-07～08 路线生成/草案 Mock 实现与验收 |
 | [docs/p3-capability-mock-acceptance.md](docs/p3-capability-mock-acceptance.md) | P3-09 能力证据 Mock 实现与验收 |
-| [docs/p3-live-integration-blockers.md](docs/p3-live-integration-blockers.md) | P3-10 Live 联调前置条件、字段语义和阻塞项 |
+| [docs/p3-live-integration-blockers.md](docs/p3-live-integration-blockers.md) | P3-10 Live 联调记录、已解决项和剩余边界 |
+| [docs/live-integration-acceptance.md](docs/live-integration-acceptance.md) | 2026-12-03 P2/P3 真实后端联调证据、修复与遗留项 |
 | [docs/phase1-acceptance.md](docs/phase1-acceptance.md) | Phase 1 验收、回填/预览/加任务证据与上线检查 |
 | [docs/frontend-design-guidelines.md](docs/frontend-design-guidelines.md) | **当前 P1 页面设计协作基准**：视觉、布局、动效、细节与文字内容 |
 | [design/p2p3/README.md](design/p2p3/README.md) | **P2 / P3 规划原型**：页面、主流程、异常状态、数据口径与工程边界 |

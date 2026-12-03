@@ -21,7 +21,7 @@ pnpm dev:mock
 - 容量边界：有效容量按 Mock 演示规则计算；超容量显示具体超出量并禁用确认。该规则不代表生产调度算法。
 - 确认边界：确认只创建本地演示路线草稿，幂等键重复确认返回同一 route ID；不激活、不覆盖 P1 当前路线、不改变今日任务。
 - 外部平台：只提供固定 URL 新窗口跳转，使用 `noopener noreferrer`，不携带简历、答案或账户参数。
-- Live 边界：`getLiveRouteGeneration()` 明确抛出 `NOT_CONNECTED`；Live 页面显示接口待接入，不调用猜测端点，不回退 Mock。
+- Live 边界（验收时）：`getLiveRouteGeneration()` 当时抛出 `NOT_CONNECTED`。2026-12-03 已接入真实端点，见 [联调验收](live-integration-acceptance.md)。
 
 ## 数据边界
 

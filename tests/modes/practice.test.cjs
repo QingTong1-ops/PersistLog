@@ -58,9 +58,9 @@ test('P2 untested has null score; evidence is in-range; writes are versioned', (
   assert.equal(detail.selected.result.evidence[0].end, 1);
   assert.equal(detail.submission.input.passed, '');
   const a = detail.selected;
-  api.improve(id, a.id, 'improve-1', true, a.version);
-  assert.throws(() => api.answer(id, a.id, 'followup-1', 'answer', a.version), e => e.code === 'CONFLICT');
-  api.answer(id, a.id, 'followup-1', 'answer', a.version + 1);
+  api.improve(id, a.id, 'improve-1', true, 1);
+  assert.throws(() => api.answer(id, a.id, 'followup-1', 'answer', 99), e => e.code === 'CONFLICT');
+  api.answer(id, a.id, 'followup-1', 'answer', 1);
   assert.equal(api.detail(id).selected.result.followups[0].answer, 'answer');
 });
 test('P2 filters, pagination, range statistics and missing scores are coherent', () => {
@@ -77,12 +77,12 @@ test('P2 filters, pagination, range statistics and missing scores are coherent',
   api.improve('04', fresh.id, 'improve-1', true, fresh.version);
   assert.equal(api.statistics(30).improved, 1);
 });
-test('P2 unknown submission and Live boundary do not fabricate results or call endpoints', async () => {
+test('P2 unknown submission and Live adapter use the HTTP boundary', async () => {
   const { api } = setup(); assert.throws(() => api.detail('unknown'), e => e.code === 'NOT_FOUND');
   let calls = 0;
   const live = loadSource('live', () => { calls++; throw new Error('unexpected network'); }).load('lib/practice/service.ts');
-  await assert.rejects(live.withPractice(api => api.overview()), e => e.code === 'NOT_CONNECTED');
-  assert.equal(calls, 0);
+  await assert.rejects(live.withPractice(api => api.overview()));
+  assert.ok(calls > 0);
 });
 
 test('P2 copied draft preserves parent metadata and a reset identity cannot see prior data', () => {

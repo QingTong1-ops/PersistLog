@@ -1,7 +1,7 @@
 /** Frontend domain models, NOT a claim about the as-yet-unavailable backend DTO. */
 export const LANGUAGES = ['Python 3.11', 'Java 17', 'JavaScript', 'TypeScript'] as const;
 export type Language = typeof LANGUAGES[number];
-export type ReviewStatus = 'pending' | 'reviewing' | 'succeeded' | 'insufficient' | 'failed';
+export type ReviewStatus = 'pending' | 'reviewing' | 'succeeded' | 'insufficient' | 'failed' | 'needs_review';
 export type HistoryFilter = 'all' | 'pending' | 'succeeded' | 'insufficient' | 'failed';
 export interface SubmissionInput {
   title: string; language: Language; difficulty: string; source: string; taskId?: string; originSubmissionId?: string;
@@ -11,8 +11,8 @@ export interface SubmissionInput {
 }
 export interface Draft { id: string; version: number; savedAt: string; input: SubmissionInput }
 export interface Evidence { id: string; fileName: string; start: number; end: number; snippet: string; explanation: string }
-export interface Improvement { id: string; title: string; method: string; verification: string; completed: boolean }
-export interface Followup { id: string; question: string; answer: string }
+export interface Improvement { id: string; title: string; method: string; verification: string; completed: boolean; version: number }
+export interface Followup { id: string; question: string; answer: string; version: number }
 export interface ReviewResult {
   score: number | null; grade: string | null; confidence: number; risk: string;
   dimensions: { label: string; score: number | null; reason: string }[];
@@ -24,9 +24,10 @@ export interface ReviewAttempt {
   result: ReviewResult | null;
 }
 export interface Submission { id: string; createdAt: string; input: SubmissionInput; parentId?: string; attempts: ReviewAttempt[] }
+export interface ReviewStep { order: number; name: string; status: string; detail: string | null }
 export interface ReviewDetail {
   submission: Submission; selected: ReviewAttempt; latest: ReviewAttempt;
-  progress: number; stage: string; updatedAt: string;
+  progress: number; stage: string; updatedAt: string; steps: ReviewStep[];
 }
 export interface PracticeOverview {
   currentTask: { title: string; source: string; minutes: number };
@@ -47,4 +48,4 @@ export const EMPTY_INPUT: SubmissionInput = {
   code: '', timeComplexity: '', spaceComplexity: '', notes: '', testStatus: 'provided', passed: '', total: '',
   failedTest: '', independent: false, consent: false,
 };
-export const STATUS_LABEL: Record<ReviewStatus, string> = { pending: '待评审', reviewing: '评审中', succeeded: '已评审', insufficient: '证据不足', failed: '评审失败' };
+export const STATUS_LABEL: Record<ReviewStatus, string> = { pending: '待评审', reviewing: '评审中', succeeded: '已评审', insufficient: '证据不足', failed: '评审失败', needs_review: '需人工复核' };

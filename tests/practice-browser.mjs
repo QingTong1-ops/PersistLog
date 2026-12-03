@@ -62,10 +62,10 @@ try {
   await page.getByRole('button', { name: /solution.py · 第/ }).click();
   assert.ok(await page.locator('[data-highlight="true"]').count() > 0);
   const improve = page.getByRole('checkbox', { name: '已完成' }).first(); await improve.check();
-  await page.getByText('演示改进状态已保存。', { exact: true }).waitFor();
+  await page.getByText('改进状态已保存。', { exact: true }).waitFor();
   await page.getByLabel('你会如何设计边界用例来验证这份代码？').fill('增加空值与过期边界用例。');
   await page.getByRole('button', { name: '保存回答', exact: true }).first().click();
-  await page.getByText('演示追问回答已保存。', { exact: true }).waitFor();
+  await page.getByText('追问回答已保存。', { exact: true }).waitFor();
   await page.reload(); await page.getByRole('heading', { name: '评分结果', exact: true }).waitFor();
   assert.ok(await page.getByRole('checkbox', { name: '已完成' }).first().isChecked());
   assert.equal(await page.getByLabel('你会如何设计边界用例来验证这份代码？').inputValue(), '增加空值与过期边界用例。');
@@ -143,11 +143,11 @@ try {
     const body = path.endsWith('/auth/refresh') ? { access_token: 'test-token' } : path.endsWith('/auth/me') ? { id: 'test-user', email: 'test@example.test', display_name: 'Test', timezone: 'Asia/Shanghai', created_at: new Date().toISOString() } : { error: { message: '测试中未启动P1后端' } };
     await route.fulfill({ status: path.includes('/auth/') ? 200 : 503, contentType: 'application/json', body: JSON.stringify(body) });
   });
-  await livePage.goto(live.base + '/practice'); await livePage.getByRole('heading', { name: '代码练习接口待接入' }).waitFor();
-  assert.equal(livePaths.some(p => /practice|submission|review/.test(p)), false);
+  await livePage.goto(live.base + '/practice'); await livePage.getByRole('heading', { name: '代码练习', exact: true }).waitFor();
+  assert.equal(livePaths.some(p => /\/practice\/(overview|submissions|improvements)/.test(p)), true);
   await liveContext.close();
-  log.push('Live renders unavailable boundary and issues no P2 API request (P1 auth intercepted only in this test)');
-  writeFileSync(resolve(output, 'result.json'), JSON.stringify({ passed: log, errors, playwright: require(resolve('.preview/p2-browser/node_modules/playwright-core/package.json')).version }, null, 2));
+  log.push('Live practice adapter requests the real P2 endpoints (backend unavailable in this test)');
+  writeFileSync(resolve(output, 'result.json'), JSON.stringify({ passed: log, errors, playwright: require(process.env.PLAYWRIGHT_CORE_PATH || resolve('.preview/p2-browser/node_modules/playwright-core')).version }, null, 2));
   console.log(log.join('\n'));
 } finally {
   await browser.close();

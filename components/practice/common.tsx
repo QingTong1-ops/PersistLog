@@ -29,5 +29,5 @@ export function Stats({ data }: { data: CodeStatistics }) {
   </div>;
 }
 export function MobileDirectory() {
-  return <details className={styles.mobileDirectory}><summary>功能目录</summary><nav aria-label="窄屏功能入口"><Link href="/practice">代码练习</Link><Link href="/practice/new">提交代码</Link><Link href="/dashboard#code-feedback">代码评分趋势</Link><Link href="/quiz">每日提问</Link><Link href="/mistakes">错题与复习（待开放）</Link><Link href="/settings/review">复习设置（待开放）</Link><Link href="/routes/generate">诊断与路线生成（待开放）</Link><Link href="/import">导入计划</Link></nav></details>;
+  return <details className={styles.mobileDirectory}><summary>功能目录</summary><nav aria-label="窄屏功能入口"><Link href="/practice">代码练习</Link><Link href="/practice/new">提交代码</Link><Link href="/dashboard#code-feedback">代码评分趋势</Link><Link href="/quiz">每日提问</Link><Link href="/mistakes">错题与复习</Link><Link href="/settings/review">复习设置</Link><Link href="/routes/generate">诊断与路线生成</Link><Link href="/import">导入计划</Link></nav></details>;
 }

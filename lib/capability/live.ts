@@ -1,6 +1,6 @@
 import { apiFetch } from '@/lib/api/client';
 import type { CapabilityRepository } from './repository';
-import type { CapabilityBoard, CapabilityEvidence, CapabilityFilter, CapabilityItem, EvidenceSource, EvidenceSourceType } from './types';
+import type { CapabilityBoard, CapabilityEvidence, CapabilityItem, EvidenceSourceType } from './types';
 
 type BackendBoard = { route_id?: string | null; route_version?: number | null; job_target_title?: string | null; readiness?: number | null; coverage: number; assessed_count: number; total_count: number; evidence_count: number; all_evidence_count: number; last_evaluated_at?: string | null; rule_version: string; low_confidence: boolean; computed_at: string; capabilities: Array<{ code: string; name: string; description?: string | null; weight: number; score?: number | null; confidence: number; evidence_count: number; effective_evidence_count: number; assessed: boolean; reason?: string | null; next_action?: string | null }> };
 type BackendEvidence = { id: string; capability_code: string; source_type: string; source_id: string; source_version: string; summary: string; score: number; base_weight: number; age_days: number; decay_factor: number; effective_weight: number; valid: boolean; invalid_reason?: string | null; occurred_at: string };

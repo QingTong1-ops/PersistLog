@@ -1,62 +1,53 @@
-# P3 Live 联调前置条件
+# P3 Live 联调记录
 
-核对日期：2026-11-28。
+核对日期：2026-12-03。
 
-## 当前状态
+## 结论
 
-- 前端 P3-03～09 Mock 页面和领域测试已完成；能力、复习、路线和提问的 Live repository 已开始接入，仍需真实主链回归。
-- 本轮开始前未发现 `127.0.0.1:8000` 监听进程；后端启动后已开始真实 P3 请求验证，完整主链仍未收尾。
-- 本地 OpenAPI 已包含提问、复习/错题、路线生成/草案和能力证据路径；“OpenAPI 有路径”不等于前端已经联调完成。
+P3 五组能力的真实主链已完成联调：每日提问、错题复习、复习设置、诊断/路线生成与确认、能力证据与来源。后端 P3 M4–M8 已交付；前端 P3-10 主链完成，剩余项是异常/权限/时区/并发回归和真实模型质量样本。
 
-2026-11-28 已验证：前端 Live 登录成功；`/dashboard/capabilities` 实际请求和响应映射通过；`/reviews/settings`、`/reviews/overview`、`/mistakes` 已通过直接 HTTP 读取。提问与路线生成仍受独立 AI 授权影响，当前演示账号只有 `ai_import` 授权。
+## 已验证主链
 
-## 需要后端提供/确认
+| 能力 | 真实端点 | 验证结果 |
+| --- | --- | --- |
+| 每日提问 | `GET /quizzes/today`、`PUT .../draft`、`POST .../submit`、`POST /quizzes/followups/{id}/answer`、`POST .../timer`、`POST .../feedback/retry` | 生成轮询、草稿/提交、反馈轮询、2 个追问分别作答、追问反馈、计时暂停/恢复、失败重试均通过 |
+| 错题复习 | `GET /reviews/overview`、`GET /reviews/settings`、`GET /mistakes`、`POST /reviews/sessions`、`PUT .../items/{id}/draft`、`POST .../reveal`、`POST .../result`、`POST .../end` | 列表/知识点筛选、会话创建、回忆草稿、展开参考、评级、自动完成 3 题均通过 |
+| 复习设置 | `POST /reviews/settings/preview`、`PUT /reviews/settings`、`POST /reviews/settings/reset` | 预览不落库、版本化保存、恢复默认均通过 |
+| 路线生成 | `POST /routes/generate`、`GET /routes/generations/{id}`、`POST .../retry`、`POST .../preview`、`PATCH .../stages/{id}/lock`、`POST .../adjust`、`POST .../confirm` | 真实 AI 生成、轮询、重试、预览、锁定、局部调整、确认创建草稿均通过 |
+| 能力证据 | `GET /dashboard/capabilities`、`GET /capabilities/{code}`、`GET /capabilities/{code}/evidence`、`GET /capability-evidence/{id}/source` | 看板、详情、证据列表、来源摘要与来源可用状态均通过 |
 
-### 1. 可访问的联调环境
+## 本次修复
 
-本地方式：
+- 复习会话项使用后端 `ReviewSessionItem.id`（不是 `mistake.id`）调用草稿/展开/评级端点。
+- `/mistakes?due=due` 使用后端约定值，不再发送 `due=true`；知识点筛选改为后端返回的知识点 ID。
+- 复习总览新增 `knowledge_points` 和 `question_types`，筛选项由服务端枚举驱动。
+- 能力证据写入时把 AI 生成的中文能力名（如“系统设计”）规范化为英文编码（`system_design`），避免证据被静默丢弃。
+- 提问上下文向模型只提供规范化后的能力编码，并在提示词中要求逐字使用。
+- 提问会话状态补充 `generating`，反馈/追问反馈按 `queued/running` 自动轮询；失败时提供重试。
+- 前端支持一条回答下的多个追问，并分别提交。
+- 后端 MySQL 连接统一使用 UTC 会话时区，修正 `CURRENT_TIMESTAMP` 默认值与 API `Z` 时间戳不一致导致的 8 小时偏移。
+- 路线阶段展示改用阶段序号（后端为 UUID），局部调整改为选择阶段后统一编辑，避免 Mock 专属 `stage-2` 判断。
+- P2 代码练习 Live 适配器全部接通（草稿、提交、异步评审、五维评分、证据、改进、追问、重试、趋势）。
 
-```powershell
-cd D:\code\persistLog\persistLog
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+## 仍待处理
+
+1. 真实 AI 偶发 JSON 解析失败或质量门禁拒绝：提问/追问/评审已有重试入口，路线生成失败后需要用户手动“重新生成”；重试仍可能再次失败。
+2. 追问没有独立的草稿接口，Live 只支持直接提交追问回答。
+3. 计时由后端在会话生成后自动开始；前端的 `start` 语义在 Live 下不会出现，`pause`/`resume` 已验证。
+4. 权限越权、跨时区、并发评级、多标签页冲突和限流异常尚未做全量回归。
+5. 历史本地库中在 UTC 会话修复前写入的时间戳仍偏移 8 小时，需要一次性迁移或重建数据。
+6. 未跑真实模型黄金样本评测；当前只验证了接口链路和若干真实调用。
+
+## 复现
+
+```bash
+# 后端（MySQL 3306、Redis 6379）
+cd backend
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+.venv/bin/celery -A app.worker.celery_app worker --loglevel=info --pool=solo
+
+# 前端
+cd frontend
+pnpm dev:live
+# 浏览器打开 http://localhost:3000/login
 ```
-
-前端继续使用 `.env.local` 的同源配置：`NEXT_PUBLIC_API_BASE_URL=/api/v1`，Next rewrite 指向 `http://127.0.0.1:8000`。需要一个可登录、已初始化 P1/P3 测试数据的账号；当前文档中的演示账号为 `demo@persistlog.dev` / `Demo2026!`，请确认数据库中仍可用。
-
-### 2. 提问接口需要确认的语义
-
-- `POST /quizzes/sessions/{session_id}/questions/{question_id}/submit` 当前请求模型没有独立的反馈/AI 授权 scope、版本和撤回状态；前端 Mock UI 有独立授权勾选。需要确认授权是否由其他接口/用户 consent 统一承担，或补充字段。
-- `POST /quizzes/sessions/{session_id}/timer` 只接受 `pause` / `resume`；前端 Mock 有 `start`。需要确认新会话是否已经自动开始计时，还是需要新增 start 语义。
-- 反馈、追问和答案状态的异步完成/失败/重试状态需要提供可稳定轮询的字段语义；前端不能用固定延时模拟 Live 结果。
-
-### 3. 复习接口需要确认的语义
-
-- 前端筛选的 `knowledge` / `errorType` 需要映射到后端 `knowledge_point_id` / `question_type` 的真实枚举或 ID；当前不能把展示文案直接当作 API 值。
-- 后端 `due_priority` 使用 `due_first` / `alternate`，前端模型使用 `due-first` / `alternate`，Live 适配器需要固定映射。
-- 复习结果后端使用 `certain`，前端交互使用 `correct`；需要确认最终阶段、次日重现、超额顺延和并发冲突的返回字段。
-- `ReviewSessionOut` 的 `ReviewItemOut` 是权威状态；前端需按该响应映射，不继续使用 Mock 的 `MistakeRecord` 推导阶段和日期。
-
-### 4. 路线生成接口需要确认的语义
-
-- `/routes/generate` 请求当前没有显式幂等键；确认后端使用 `request_id`、任务 ID 还是其他幂等机制避免重复生成。
-- 诊断/生成任务的状态轮询终态、失败重试是否创建新 request、原请求与新草案的关联需要确认。
-- `RouteDraftOut.structure` 的真实阶段/周/任务结构需要映射到前端展示；Mock 当前使用简化阶段模型，不能直接作为 Live DTO。
-- `RouteConfirmRequest.confirmation_id` 的幂等语义、版本冲突和“只创建草案不激活”边界需要后端确认。
-
-### 5. 能力接口需要确认的语义
-
-- 后端 source type 使用 `code_review`、`quiz_answer`、`engineering_task`、`self_assessment`、`external_assessment`；前端展示模型需要固定映射，不应把 `code` 等 Mock 值直接发送给后端。
-- `readiness`、`coverage`、`evidence_count`、`all_evidence_count` 的口径需以响应和规则版本为准；前端不会自行计算。
-- 证据来源 `available=false`、权限不足、来源失效和撤回授权时的内容隐藏规则需要确认；前端只展示后端允许返回的摘要。
-- `route_id` 筛选、评估版本、重新评估任务是否异步及其权限范围需要确认。
-
-## 联调顺序
-
-1. 后端启动并确认账号/数据库/时区；先验证 `/auth/login`、`/auth/me`、`/today`。
-2. 前端先接能力只读 GET：能力概览 → 能力详情/证据 → 来源；确认空分数、权限和失效状态。
-3. 接复习只读和设置读写，再接复习会话写入；验证版本冲突、配额、跨日和重复评级。
-4. 接路线生成任务与草案读写；验证轮询、重试、容量阻断、锁定、确认幂等和不激活当前路线。
-5. 接每日提问真实回答/反馈/追问/计时；验证授权、反馈异步状态、错题来源和今日会话恢复。
-6. 完成 P1/P2/P3 回归与 P3-10 阶段发布记录。
-
-未完成真实主链、授权和异常回归前，不把 P3 阶段标记为真实联调完成；未接入的接口仍保持不可用边界。

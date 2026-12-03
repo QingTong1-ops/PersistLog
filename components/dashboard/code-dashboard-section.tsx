@@ -12,14 +12,14 @@ import styles from '@/components/practice/practice.module.css';
 
 export function CodeDashboardSection() {
   if (!IS_MOCK && !PRACTICE_LIVE_AVAILABLE) return <section id="code-feedback" className={styles.card}><h2>代码反馈</h2><p className={styles.muted}>P2 代码统计接口尚未接入；不影响上方执行看板。</p><Link href="/practice">查看代码练习说明 →</Link></section>;
-  return <MockCodeDashboard />;
+  return <CodeDashboard />;
 }
-function MockCodeDashboard() {
+function CodeDashboard() {
   const [days, setDays] = useState<7 | 30>(30);
   const load = useCallback((signal: AbortSignal) => withPractice(api => api.statistics(days), signal), [days]);
   const { data, loading, error, refresh } = usePracticeResource(load);
   return <section id="code-feedback" className={styles.page} aria-labelledby="code-feedback-title">
-    <div className={styles.head}><div><h2 id="code-feedback-title">代码评分趋势</h2><p>Mock 演示 · 自测为用户声明，代码得分不代表能力准备度。</p></div><div className={styles.actions} role="group" aria-label="代码统计周期">{([7, 30] as const).map(n => <Button size="sm" key={n} aria-pressed={days === n} variant={days === n ? 'primary' : 'secondary'} onClick={() => setDays(n)}>近 {n} 天</Button>)}<Button size="sm" onClick={refresh} disabled={loading}>刷新代码统计</Button></div></div>
+    <div className={styles.head}><div><h2 id="code-feedback-title">代码评分趋势</h2><p>自测为用户声明，代码得分不代表能力准备度。</p></div><div className={styles.actions} role="group" aria-label="代码统计周期">{([7, 30] as const).map(n => <Button size="sm" key={n} aria-pressed={days === n} variant={days === n ? 'primary' : 'secondary'} onClick={() => setDays(n)}>近 {n} 天</Button>)}<Button size="sm" onClick={refresh} disabled={loading}>刷新代码统计</Button></div></div>
     {error && <ErrorNotice message={error} retry={refresh} />}
     {!data && loading && <div className={styles.card} aria-busy="true"><div className="skeleton skeleton--card" />正在读取代码统计…</div>}
     {data && <><section className={styles.card}><Stats data={data} /></section><section className={styles.card}><div className={styles.head}><h3>近 {data.days} 天 · 平均评审分与自测通过率</h3><span className={styles.muted}>实线：评分（分） · 虚线：自测（%）</span></div>

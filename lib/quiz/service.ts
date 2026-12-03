@@ -14,6 +14,7 @@ export async function withQuiz<T>(action: (api: QuizRepository) => Promise<T>, s
     today: async () => mock.today(), detail: async id => mock.detail(id),
     saveDraft: async input => mock.saveDraft(input), submit: async input => mock.submit(input),
     saveFollowup: async input => mock.saveFollowup(input), submitFollowup: async input => mock.submitFollowup(input),
+    retryFeedback: async (...args) => mock.retryFeedback(...args), retryFollowup: async (...args) => mock.retryFollowup(...args),
     timer: async (...args) => mock.timer(...args),
   };
   const result = await action(api);

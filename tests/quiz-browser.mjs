@@ -131,10 +131,10 @@ try {
   await panel.getByRole('heading', { name: '示例反馈', exact: true }).waitFor();
   assert.equal(await panel.locator('img').count(), 0);
   await panel.getByText(firstText, { exact: true }).waitFor();
-  const follow = panel.getByText('继续回答一个追问', { exact: true }); await follow.focus(); await page.keyboard.press('Enter');
+  const follow = panel.getByText(/继续回答追问/); await follow.focus(); await page.keyboard.press('Enter');
   await panel.getByLabel('追问回答', { exact: true }).fill('观察错误率，限制重试并记录恢复结果。');
   await panel.getByRole('button', { name: '保存追问草稿' }).click(); await panel.getByText('演示草稿已保存，刷新可恢复。', { exact: true }).waitFor();
-  await page.reload(); panel = await currentPanel(page); await panel.getByText('继续回答一个追问', { exact: true }).click();
+  await page.reload(); panel = await currentPanel(page); await panel.getByText(/继续回答追问/).click();
   assert.equal(await panel.getByLabel('追问回答', { exact: true }).inputValue(), '观察错误率，限制重试并记录恢复结果。');
   await panel.getByRole('checkbox').check(); await panel.getByRole('button', { name: '提交追问，查看示例反馈' }).click();
   await panel.getByRole('heading', { name: '已提交的追问回答', exact: true }).waitFor();
@@ -153,7 +153,7 @@ try {
   await panel.getByRole('button',{name:'查看已提交记录'}).click();await panel.getByText('已在别处提交',{exact:true}).waitFor();
   await page.evaluate(({key,value})=>sessionStorage.setItem(key,value),{key,value:originalDatabase});
   await page.reload();await choose(page,1);panel=await currentPanel(page);
-  await panel.getByText('继续回答一个追问',{exact:true}).click();
+  await panel.getByText(/继续回答追问/).click();
   logs.push('concurrent submitted-answer conflict preserves local input until explicit confirmed view switch');
 
   for (const [width,height] of [[1280,720],[584,761],[1440,900],[390,844],[1101,800],[1100,800],[861,800],[860,800],[641,800],[640,800],[421,800],[420,800]]) {
@@ -167,7 +167,7 @@ try {
   await page.getByText('功能目录', { exact: true }).click();
   const directory = page.getByRole('navigation', { name: '窄屏功能入口' });
   for (const href of ['/quiz','/mistakes','/settings/review','/routes/generate']) assert.equal(await directory.locator(`a[href="${href}"]`).count(),1);
-  await directory.getByRole('link', { name: '复习设置（待开放）', exact: true }).click();
+  await directory.getByRole('link', { name: '复习设置', exact: true }).click();
   await page.getByRole('heading', { name: '复习设置', exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: '保存设置', exact: true }).count(),1);
   await page.goto(base + '/routes/generate'); await page.getByRole('heading', { name: '诊断与路线生成', exact: true }).waitFor();
