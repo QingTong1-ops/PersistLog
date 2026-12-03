@@ -495,6 +495,7 @@ def test_evaluation_events_stream_returns_snapshot_and_done(
     ) as stream:
         assert stream.status_code == 200, stream.text
         assert "text/event-stream" in stream.headers["content-type"]
+        assert "no-transform" in stream.headers["cache-control"]
         payload = "".join(stream.iter_text())
     assert '"type": "snapshot"' in payload
     assert '"type": "done"' in payload
