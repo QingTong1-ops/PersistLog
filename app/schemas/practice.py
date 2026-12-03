@@ -259,6 +259,25 @@ class CodeEvaluationSummary(BaseModel):
     finished_at: UTCDateTime | None = None
 
 
+class AIRunOut(BaseModel):
+    id: str
+    run_type: str
+    provider: str | None = None
+    model: str | None = None
+    prompt_version: str | None = None
+    schema_version: str | None = None
+    status: str
+    latency_ms: int | None = None
+    token_usage: dict[str, Any] | None = None
+    quality_score: float | None = None
+    quality: dict[str, Any] | None = None
+    validation: dict[str, Any] | None = None
+    error_code: str | None = None
+    error_detail: str | None = None
+    created_at: UTCDateTime
+    updated_at: UTCDateTime
+
+
 class CodeEvaluationOut(CodeEvaluationSummary):
     job_id: str | None = None
     summary: str | None = None
@@ -274,6 +293,7 @@ class CodeEvaluationOut(CodeEvaluationSummary):
     model: str | None = None
     error_detail: str | None = None
     started_at: UTCDateTime | None = None
+    ai_run: AIRunOut | None = None
 
 
 class EvaluationStart(BaseModel):

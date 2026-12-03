@@ -39,6 +39,7 @@ class OpenAICompatibleJSONClient:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.temperature = temperature
+        self.last_usage: dict[str, Any] | None = None
 
     def _endpoint(self) -> str:
         if self.base_url.endswith("/chat/completions"):
@@ -96,6 +97,8 @@ class OpenAICompatibleJSONClient:
 
         try:
             body = response.json()
+            usage = body.get("usage")
+            self.last_usage = usage if isinstance(usage, dict) else None
             content = body["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise AppError(

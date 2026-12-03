@@ -90,6 +90,7 @@ class _FakeProvider:
     def __init__(self, payload: dict[str, Any]) -> None:
         self.payload = payload
         self.calls = 0
+        self.last_usage: dict[str, Any] | None = None
 
     def complete_json(
         self,
@@ -99,6 +100,7 @@ class _FakeProvider:
         timeout_seconds: float,
     ) -> dict[str, Any]:
         self.calls += 1
+        self.last_usage = {"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150}
         return self.payload
 
 
@@ -441,3 +443,32 @@ def test_revoked_consent_blocks_review_and_user_isolation(
         headers=auth_header(bob["access_token"]),
     )
     assert other_history.status_code == 404
+
+
+def test_evaluation_detail_exposes_ai_run_audit(
+    client: TestClient, monkeypatch
+) -> None:
+    _fake_provider(monkeypatch, _review_payload())
+    body = register(client, email="review-audit@example.com")
+    token = body["access_token"]
+    _grant_code_consent(client, token)
+    response = client.post(
+        "/api/v1/practice/submissions",
+        headers=auth_header(token),
+        json=_payload(),
+    )
+    assert response.status_code == 201, response.text
+    evaluation_id = response.json()["latest_evaluation_id"]
+    detail = client.get(
+        f"/api/v1/practice/evaluations/{evaluation_id}",
+        headers=auth_header(token),
+    )
+    assert detail.status_code == 200, detail.text
+    ai_run = detail.json()["ai_run"]
+    assert ai_run is not None
+    assert ai_run["provider"] == "fake"
+    assert ai_run["status"] == "succeeded"
+    assert ai_run["validation"]["attempts"][0]["outcome"] == "accepted"
+    assert ai_run["quality"]["decision"] == "accepted"
+    assert ai_run["token_usage"]["total_tokens"] == 150
+    assert ai_run["latency_ms"] is not None

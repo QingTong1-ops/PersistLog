@@ -21,9 +21,10 @@ from app.ai.tasks.code_review import (
 )
 from app.core.errors import AppError
 from app.models.practice import CodeEvaluation, CodeSubmission
-from app.models.system import Job
+from app.models.system import AiRun, Job
 from app.models.user import User
 from app.schemas.practice import (
+    AIRunOut,
     CodeEvaluationOut,
     CodeEvaluationSummary,
     EvaluationStart,
@@ -217,6 +218,32 @@ def evaluation_summary(evaluation: CodeEvaluation) -> CodeEvaluationSummary:
     )
 
 
+def _ai_run_out(db: Session, evaluation: CodeEvaluation) -> AIRunOut | None:
+    if not evaluation.ai_run_id:
+        return None
+    run = db.get(AiRun, evaluation.ai_run_id)
+    if run is None or run.user_id != evaluation.user_id:
+        return None
+    return AIRunOut(
+        id=run.id,
+        run_type=run.run_type,
+        provider=run.provider,
+        model=run.model,
+        prompt_version=run.prompt_version,
+        schema_version=run.schema_version,
+        status=run.status,
+        latency_ms=run.latency_ms,
+        token_usage=dict(run.token_usage_json or {}) or None,
+        quality_score=float(run.quality_score) if run.quality_score is not None else None,
+        quality=dict(run.quality_json or {}) or None,
+        validation=dict(run.validation_json or {}) or None,
+        error_code=run.error_code,
+        error_detail=run.error_detail,
+        created_at=run.created_at,
+        updated_at=run.updated_at,
+    )
+
+
 def evaluation_out(
     evaluation: CodeEvaluation,
     db: Session | None = None,
@@ -246,6 +273,7 @@ def evaluation_out(
         model=evaluation.model,
         error_detail=evaluation.error_detail,
         started_at=evaluation.started_at,
+        ai_run=_ai_run_out(db, evaluation) if db is not None else None,
     )
 
 

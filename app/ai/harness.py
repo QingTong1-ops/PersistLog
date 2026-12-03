@@ -209,6 +209,7 @@ class AIGateway:
 
         started = time.monotonic()
         attempts: list[dict[str, Any]] = []
+        usage_totals: dict[str, int] = {}
         last_error: AppError | None = None
         last_quality: QualityReport | None = None
         system_prompt = _system_prompt(spec)
@@ -225,11 +226,17 @@ class AIGateway:
                 for validator in spec.validators:
                     issues.extend(validator(data, payload))
                 quality = evaluate_quality(issues, spec.quality_policy)
+                usage = getattr(self.provider, "last_usage", None)
+                if isinstance(usage, dict):
+                    for key, value in usage.items():
+                        if isinstance(value, int):
+                            usage_totals[key] = usage_totals.get(key, 0) + value
                 attempts.append(
                     {
                         "attempt": attempt + 1,
                         "outcome": quality.decision,
                         "issues": [issue.model_dump(mode="json") for issue in issues],
+                        "usage": usage if isinstance(usage, dict) else None,
                     }
                 )
                 last_quality = quality
@@ -306,9 +313,11 @@ class AIGateway:
             }
             run.quality_score = quality.overall
             run.quality_json = quality.model_dump(mode="json")
+            run.token_usage_json = usage_totals or None
 
             if quality.decision == "rejected":
                 run.status = "failed"
+                run.token_usage_json = usage_totals or None
                 run.error_code = "AI_OUTPUT_REJECTED"
                 run.error_detail = "AI 输出质量未达到阈值"
                 run.output_json = None
@@ -336,6 +345,7 @@ class AIGateway:
         run.latency_ms = int((time.monotonic() - started) * 1000)
         run.status = "failed"
         run.validation_json = {"attempts": attempts}
+        run.token_usage_json = usage_totals or None
         if last_quality is not None:
             run.quality_score = last_quality.overall
             run.quality_json = last_quality.model_dump(mode="json")
