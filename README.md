@@ -366,6 +366,7 @@ git branch -vv
 | [docs/p3-capability-mock-acceptance.md](docs/p3-capability-mock-acceptance.md) | P3-09 能力证据 Mock 实现与验收 |
 | [docs/p3-live-integration-blockers.md](docs/p3-live-integration-blockers.md) | P3-10 Live 联调记录、已解决项和剩余边界 |
 | [docs/live-integration-acceptance.md](docs/live-integration-acceptance.md) | 2026-12-03 P2/P3 真实后端联调证据、修复与遗留项 |
+| [docs/ai-observability.md](docs/ai-observability.md) | 代码评审 AI 审计轨迹、实时事件流与只读工具调用 |
 | [docs/phase1-acceptance.md](docs/phase1-acceptance.md) | Phase 1 验收、回填/预览/加任务证据与上线检查 |
 | [docs/frontend-design-guidelines.md](docs/frontend-design-guidelines.md) | **当前 P1 页面设计协作基准**：视觉、布局、动效、细节与文字内容 |
 | [design/p2p3/README.md](design/p2p3/README.md) | **P2 / P3 规划原型**：页面、主流程、异常状态、数据口径与工程边界 |
