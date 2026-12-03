@@ -25,10 +25,15 @@ export interface ReviewAttempt {
 }
 export interface Submission { id: string; createdAt: string; input: SubmissionInput; parentId?: string; attempts: ReviewAttempt[] }
 export interface ReviewStep { order: number; name: string; status: string; detail: string | null }
+export interface AIRunIssue { code: string; message: string; dimension: string; severity: string }
+export interface AIRunAttempt { attempt: number; outcome: string; issues?: AIRunIssue[]; usage?: Record<string, number> | null; code?: string; errors?: Array<{ loc: unknown[]; msg: string; type: string }> }
+export interface AIRunQuality { decision?: string; overall?: number; grounding?: number; completeness?: number; consistency?: number; safety?: number }
+export interface AIRun { id: string; runType: string; provider: string | null; model: string | null; promptVersion: string | null; schemaVersion: string | null; status: string; latencyMs: number | null; tokenUsage: Record<string, number> | null; qualityScore: number | null; quality: AIRunQuality | null; attempts: AIRunAttempt[]; errorCode: string | null; errorDetail: string | null }
 export interface ReviewDetail {
   submission: Submission; selected: ReviewAttempt; latest: ReviewAttempt;
   progress: number; stage: string; updatedAt: string; steps: ReviewStep[];
   model: string | null; promptVersion: string | null; rubricVersion: string | null;
+  aiRun: AIRun | null;
 }
 export interface PracticeOverview {
   currentTask: { title: string; source: string; minutes: number };

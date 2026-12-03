@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- hydrate only the process-summary UI preference. */
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui';
-import type { ReviewDetail } from '@/lib/practice/types';
+import type { AIRun, ReviewDetail } from '@/lib/practice/types';
 import { Status, dateLabel } from './common';
 import { IS_MOCK } from '@/lib/config/data-source';
 import styles from './practice.module.css';
@@ -23,6 +23,30 @@ export function ReviewProgress({ data, refresh, loading }: { data: ReviewDetail;
       <ol>{data.steps.length ? data.steps.map(step => <li key={step.order} data-done={step.status === 'succeeded'}>{step.name} · {step.status === 'succeeded' ? '已完成' : step.status === 'running' ? '进行中' : step.status === 'failed' ? '失败' : '待处理'}{step.detail ? ' · ' + step.detail : ''}</li>) : ['接收题目、自测和复杂度说明', '读取 ' + submission.input.fileName + ' · ' + submission.input.code.split('\n').length + ' 行', '静态分析与自测对照', '整理评分、证据和改进方向'].map((text, i) => <li key={text} data-done={data.progress >= (i + 1) * 25}>{text} · {data.progress >= (i + 1) * 25 ? '已完成' : attempt.status === 'failed' ? '未完成' : '待处理'}</li>)}</ol>
       <p className={styles.muted}>只展示后端读取范围和步骤，不展示或伪造模型内部思维链。</p>
     </details>
+    {data.aiRun && <AiRunPanel run={data.aiRun} />}
     <div className={styles.footer}><span className={styles.muted}>最后读取：{dateLabel(data.updatedAt)}</span><Button size="sm" onClick={refresh} disabled={loading}>刷新进度</Button></div>
   </section>;
+}
+
+const OUTCOME_LABELS: Record<string, string> = { accepted: '通过', needs_review: '需人工复核', rejected: '拒绝', schema_invalid: '结构不合法', provider_error: '模型服务错误' };
+const QUALITY_LABELS: Array<[keyof NonNullable<AIRun['quality']>, string]> = [['grounding', '依据'], ['completeness', '完整'], ['consistency', '一致'], ['safety', '安全']];
+function AiRunPanel({ run }: { run: AIRun }) {
+  const tokens = run.tokenUsage ?? {};
+  return <details className={styles.process}><summary>AI 运行轨迹 · 尝试、校验与用量</summary>
+    <div className={styles.meta}>
+      <span>状态：{run.status}</span>
+      {run.latencyMs != null && <span>总耗时：{run.latencyMs} ms</span>}
+      {tokens.total_tokens != null && <span>Token：{tokens.total_tokens}（输入 {tokens.prompt_tokens ?? '—'} / 输出 {tokens.completion_tokens ?? '—'}）</span>}
+      {run.qualityScore != null && <span>质量分：{Math.round(run.qualityScore * 100)} / 100</span>}
+    </div>
+    {run.quality && <p className={styles.muted}>质量决策：{OUTCOME_LABELS[run.quality.decision ?? ''] ?? run.quality.decision ?? '—'} · {QUALITY_LABELS.map(([key, label]) => `${label} ${run.quality?.[key] == null ? '—' : Math.round(Number(run.quality[key]) * 100) + '%'}`).join(' · ')}</p>}
+    <ol className={styles.list}>{run.attempts.map(attempt => <li key={attempt.attempt}><strong>第 {attempt.attempt} 次 · {OUTCOME_LABELS[attempt.outcome] ?? attempt.outcome}</strong>
+      {attempt.usage?.total_tokens != null && <span className={styles.muted}> · {attempt.usage.total_tokens} token</span>}
+      {attempt.code && <span className={styles.muted}> · {attempt.code}</span>}
+      {(attempt.issues ?? []).map((issue, index) => <p key={index} className={styles.muted}>{issue.code}：{issue.message}</p>)}
+      {(attempt.errors ?? []).map((error, index) => <p key={index} className={styles.muted}>{error.msg}</p>)}
+    </li>)}</ol>
+    {run.errorCode && <p className={styles.error} role="alert">{run.errorCode}：{run.errorDetail ?? '未提供详情'}</p>}
+    <p className={styles.muted}>只展示运行审计与校验结果，不展示或伪造模型内部思维链。</p>
+  </details>;
 }

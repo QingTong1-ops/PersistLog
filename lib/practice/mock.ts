@@ -135,7 +135,7 @@ export function createMockPractice(storage: Storage, owner: string, clock = () =
     detail(id: string, reviewId?: string): ReviewDetail {
       const sub = find(read(), id), a = selected(sub, reviewId), latest = selected(sub);
       const progress = a.status === 'pending' ? 0 : a.status === 'reviewing' ? Math.min(95, Math.round((clock() - Date.parse(a.createdAt)) / 80)) : a.status === 'failed' ? 35 : 100;
-      return clone({ submission: sub, selected: a, latest, progress, updatedAt: iso(), steps: [], model: null, promptVersion: null, rubricVersion: null,
+      return clone({ submission: sub, selected: a, latest, progress, updatedAt: iso(), steps: [], model: null, promptVersion: null, rubricVersion: null, aiRun: null,
         stage: a.status === 'failed' ? '演示处理失败' : progress === 100 ? '演示评审结束' : progress < 30 ? '接收代码快照（模拟）' : progress < 65 ? '静态分析与自测对照（模拟）' : '整理证据与反馈（模拟）' });
     },
     retry(id: string, key: string): string {

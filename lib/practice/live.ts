@@ -1,5 +1,5 @@
 import { apiFetch, ApiError } from '@/lib/api/client';
-import { EMPTY_INPUT, PracticeError, type CodeStatistics, type Draft, type Followup, type HistoryFilter, type Improvement, type ReviewAttempt, type ReviewResult, type ReviewStatus, type Submission, type SubmissionInput } from './types';
+import { EMPTY_INPUT, PracticeError, type AIRun, type AIRunAttempt, type CodeStatistics, type Draft, type Followup, type HistoryFilter, type Improvement, type ReviewAttempt, type ReviewResult, type ReviewStatus, type Submission, type SubmissionInput } from './types';
 import type { PracticeRepository } from './repository';
 
 type Page<T> = { items: T[]; total: number; limit: number; offset: number };
@@ -12,7 +12,8 @@ type EvaluationSummaryDto = { id: string; submission_id: string; sequence_no: nu
 type EvidenceDto = { file: string; start_line: number; end_line: number; quote: string; issue: string; severity?: string; suggestion?: string };
 type ImprovementDto = { id: string; title: string; action: string; how: string | null; verify: string | null; status: string; version: number; evaluation_id: string; submission_id: string };
 type FollowupDto = { id: string; question: string; context?: string | null; answer: string | null; version: number };
-type EvaluationDto = EvaluationSummaryDto & { job_id: string | null; summary: string | null; dimensions: Record<string, { score: number | null; reason: string }>; evidence: EvidenceDto[]; strengths: string[]; improvements: ImprovementDto[]; followups: FollowupDto[]; not_evaluated: string[]; error_detail: string | null; started_at: string | null; process_steps?: Array<{ order: number; name: string; status: string; detail: string | null }>; model?: string | null; prompt_version?: string | null; rubric_version?: string | null };
+type EvaluationDto = EvaluationSummaryDto & { job_id: string | null; summary: string | null; dimensions: Record<string, { score: number | null; reason: string }>; evidence: EvidenceDto[]; strengths: string[]; improvements: ImprovementDto[]; followups: FollowupDto[]; not_evaluated: string[]; error_detail: string | null; started_at: string | null; process_steps?: Array<{ order: number; name: string; status: string; detail: string | null }>; model?: string | null; prompt_version?: string | null; rubric_version?: string | null; ai_run?: AIRunDto | null };
+type AIRunDto = { id: string; run_type: string; provider: string | null; model: string | null; prompt_version: string | null; schema_version: string | null; status: string; latency_ms: number | null; token_usage: Record<string, number> | null; quality_score: number | null; quality: { decision?: string; overall?: number; grounding?: number; completeness?: number; consistency?: number; safety?: number } | null; validation: { attempts?: AIRunAttempt[]; issues?: unknown[]; schema_valid?: boolean } | null; error_code: string | null; error_detail: string | null };
 type JobDto = { id: string; status: string; stage: string | null; progress: number | null; steps: Array<{ order: number; name: string; status: string; detail?: string | null }>; updated_at: string; error: { code?: string; message?: string } | null };
 type OverviewDto = { next_task: { task_id: string; title: string; task_type: string; route_title: string | null; stage_name: string | null; estimated_minutes: number; deliverable: string; capability_codes: string[] } | null; stats: { submission_count: number; scored_submission_count: number; average_score: number | null; highest_score: number | null; improvement_completed: number; improvement_total: number } };
 type TrendDto = { range: { days: number; start_date: string; end_date: string; timezone: string }; submission_count: number; scored_submission_count: number; average_score: number | null; highest_score: number | null; improvement_completed: number; improvement_total: number; points: Array<{ date: string; submission_count: number; average_score: number | null; self_test_pass_rate: number | null }>; recent_submissions: SubmissionSummaryDto[] };
@@ -119,6 +120,11 @@ const summaryToSubmission = (dto: SubmissionSummaryDto): Submission => {
     attempts,
   };
 };
+const mapAiRun = (dto: AIRunDto): AIRun => ({
+  id: dto.id, runType: dto.run_type, provider: dto.provider, model: dto.model, promptVersion: dto.prompt_version, schemaVersion: dto.schema_version,
+  status: dto.status, latencyMs: dto.latency_ms, tokenUsage: dto.token_usage, qualityScore: dto.quality_score, quality: dto.quality,
+  attempts: Array.isArray(dto.validation?.attempts) ? dto.validation.attempts : [], errorCode: dto.error_code, errorDetail: dto.error_detail,
+});
 const mapResult = (dto: EvaluationDto): ReviewResult => ({
   score: dto.score,
   grade: dto.level,
@@ -236,6 +242,7 @@ export function getLivePractice(): PracticeRepository {
           selected, latest, progress, stage,
           steps: (job?.steps?.length ? job.steps : selectedFull?.process_steps ?? []).slice().sort((a, b) => a.order - b.order).map(item => ({ order: item.order, name: item.name, status: item.status, detail: item.detail ?? null })),
           model: selectedFull?.model ?? null, promptVersion: selectedFull?.prompt_version ?? null, rubricVersion: selectedFull?.rubric_version ?? null,
+          aiRun: selectedFull?.ai_run ? mapAiRun(selectedFull.ai_run) : null,
           updatedAt: job?.updated_at ?? selectedSummary?.finished_at ?? selectedSummary?.created_at ?? submission.created_at,
         };
       });
