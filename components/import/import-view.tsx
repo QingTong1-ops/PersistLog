@@ -163,6 +163,8 @@ export function ImportView({ demoState }: { demoState?: string }) {
   const [savingPreview, setSavingPreview] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [importId, setImportId] = useState<string | null>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
   const [confirmedRouteId, setConfirmedRouteId] = useState<string | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [showMore, setShowMore] = useState(false);
@@ -172,6 +174,24 @@ export function ImportView({ demoState }: { demoState?: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const intervalRef = useRef<number | null>(null);
   const finishRef = useRef<number | null>(null);
+  const elapsedRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (pane !== "processing") {
+      if (elapsedRef.current) window.clearInterval(elapsedRef.current);
+      elapsedRef.current = null;
+      return;
+    }
+    const startedAt = Date.now();
+    elapsedRef.current = window.setInterval(
+      () => setElapsed(Math.round((Date.now() - startedAt) / 1000)),
+      1000,
+    );
+    return () => {
+      if (elapsedRef.current) window.clearInterval(elapsedRef.current);
+      elapsedRef.current = null;
+    };
+  }, [pane]);
 
   useEffect(
     () => () => {
@@ -321,14 +341,17 @@ export function ImportView({ demoState }: { demoState?: string }) {
       setFileName(file.name);
       setPane("processing");
       setProgress(5);
+      setElapsed(0);
       setStep(1);
       setLiveError(null);
       setImportId(null);
+      setJobId(null);
       setConfirmedRouteId(null);
       try {
         await live.profile.setConsent({ scope: "ai_import", version: "v1", granted: true });
         const created = await live.imports.create(file);
         setImportId(created.import_id);
+        setJobId(created.job_id);
         await pollJob(created.job_id, created.import_id);
       } catch (cause) {
         setLiveError(cause instanceof Error ? cause.message : "上传或解析失败");
@@ -340,6 +363,7 @@ export function ImportView({ demoState }: { demoState?: string }) {
     setFileName(file.name);
     setPane("processing");
     setProgress(8);
+    setElapsed(0);
     setStep(1);
     setPreviewIssues(DEMO_ISSUES);
     setPreviewStats(DEMO_STATS);
@@ -591,11 +615,12 @@ export function ImportView({ demoState }: { demoState?: string }) {
                 <span style={{ width: `${progress}%` }} />
               </div>
               <div className="processing-meta">
-                <span>job_01J9F3K2 · 可离开页面，稍后回来</span>
+                <span>{jobId ? `${jobId.slice(0, 8)} · 已用 ${elapsed} 秒` : `已用 ${elapsed} 秒`} · 可离开页面，稍后回来</span>
                 <span>{progress}%</span>
               </div>
+              {elapsed >= 90 && <p className="processing-stalled" role="status">已超过 90 秒，模型仍在返回；可以继续等待，或取消后稍后重新上传。任务不会因为离开页面而丢失。</p>}
               <div className="preview-actions" style={{ margin: "18px -21px -22px", position: "static" }}>
-                <span className="preview-actions__hint">解析通常需要 10–30 秒</span>
+                <span className="preview-actions__hint">{progress <= 45 && step >= 2 ? 'AI 标准化正在调用模型，通常 20–60 秒；长计划会更久，页面会自动刷新' : '规则抽取已完成，正在校验阶段、周与容量'}</span>
                 <Button variant="secondary" size="sm" onClick={cancelProcessing}>
                   取消解析
                 </Button>

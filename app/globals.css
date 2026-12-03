@@ -2848,6 +2848,17 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
+.processing-stalled {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #f0d9a8;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #8a6d3b;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
 .issue-summary {
   display: flex;
   align-items: center;
