@@ -764,6 +764,24 @@ def overview(
         due_total = int(quota["due_total"])
         selectable = int(quota["selectable"])
     db.commit()
+    knowledge_points = list(
+        db.scalars(
+            select(KnowledgePoint)
+            .where(
+                KnowledgePoint.user_id == user.id,
+                KnowledgePoint.status == "active",
+            )
+            .order_by(KnowledgePoint.name)
+        )
+    )
+    question_types = list(
+        db.scalars(
+            select(Mistake.question_type)
+            .where(Mistake.user_id == user.id)
+            .distinct()
+            .order_by(Mistake.question_type)
+        )
+    )
     return ReviewOverviewOut(
         date=session_date,
         due_total=due_total,
@@ -774,6 +792,11 @@ def overview(
         settings_version=settings.version,
         intervals=list(settings.intervals_json or DEFAULT_INTERVALS),
         active_session_id=active.id if active else None,
+        knowledge_points=[
+            KnowledgePointOut(id=item.id, name=item.name)
+            for item in knowledge_points
+        ],
+        question_types=[str(item) for item in question_types if item],
     )
 
 

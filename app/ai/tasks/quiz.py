@@ -21,8 +21,9 @@ QUIZ_GENERATION_SYSTEM_PROMPT = """你是求职知识检查出题器。只输出
 1. 生成 3–5 道文字题，默认 4 道；覆盖不同题型，优先今日任务、历史错题、简历/项目、目标岗位和低分能力。
 2. 每道题必须有稳定来源：source_type + source_id，id 必须来自用户上下文；不能编造不存在的任务、错题或项目。
 3. 题目要能检查真实理解，避免“请介绍自己”这类空泛题；给简短 hint，不直接给答案。
-4. 不能声称题目已经被验证或能预测面试原题。
-5. 只输出 {"questions":[...]}，不要 Markdown。"""
+4. capability_code 必须从上下文 allowed_sources.capability 中逐字复制，使用其中的英文能力编码（如 system_design），不要写中文能力名或自造值；没有合适能力时省略该字段。
+5. 不能声称题目已经被验证或能预测面试原题。
+6. 只输出 {"questions":[...]}，不要 Markdown。"""
 
 QUIZ_FEEDBACK_SYSTEM_PROMPT = """你是严格但有依据的求职知识评审器。只输出 JSON。
 规则：

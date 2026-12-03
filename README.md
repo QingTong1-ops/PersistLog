@@ -133,10 +133,11 @@ $mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
 - 今日：`POST /today/items` 手动加任务；已有空计划会在下次 `GET /today` 自动补齐路线任务
 - 路线：`GET /routes` 默认排除 archived，传 `?status=all` 返回全部
 - 错误统一为 `{"error": {"code", "message", "details", "request_id"}}`
+- 数据库连接统一使用 UTC 会话时区（`SET time_zone='+00:00'`），API 时间戳为带 `Z` 的 UTC ISO 字符串
 - 每个响应带 `X-Request-ID`
 - 限流：登录 5 次/分钟/IP；导入 3 次/小时/用户；通知测试 5 次/小时/用户
 - 常见错误码：`AUTH_INVALID_CREDENTIALS`、`RATE_LIMITED`、`IMPORT_VALIDATION_FAILED`、`NOTIFICATION_CHANNEL_INVALID`、`NOTIFICATION_SEND_FAILED`、`CSRF_ORIGIN_REJECTED`
 
 ## 当前阶段
 
-Phase 1 后端 M1–M8 + W0 已完成，并完成真实 DeepSeek、企业微信 Webhook、Redis/Celery 链路验证与前端联调修复。P2 已完成 **M1/M2/M3**；P3 **M4–M8** 已完成（M8 待验收）。后端 P3 功能开发告一段落。
+Phase 1 后端 M1–M8 + W0 已完成，并完成真实 DeepSeek、企业微信 Webhook、Redis/Celery 链路验证与前端联调修复。P2 **M1/M2/M3**、P3 **M4–M8** 已完成；2026-12-03 前端 P2/P3 Live 主链联调通过（提问、复习、路线、能力、代码练习），剩余异常/权限/时区/并发回归。后端 P3 功能开发告一段落。

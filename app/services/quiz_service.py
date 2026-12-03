@@ -339,10 +339,15 @@ def _build_context(
             )
     capability_codes = sorted(
         {
-            code
+            normalized
             for task in tasks
             for code in (task.capability_tags_json or [])
             if code
+            and (
+                normalized := capability_service.normalize_capability_code(
+                    db, code
+                )
+            )
         }
     )
     context = {
@@ -624,7 +629,9 @@ def process_generation(
                 hint=item.hint,
                 source_type=item.source_type,
                 source_id=item.source_id,
-                capability_code=item.capability_code,
+                capability_code=capability_service.normalize_capability_code(
+                    db, item.capability_code
+                ),
                 knowledge_point=item.knowledge_point,
                 status="pending",
             )

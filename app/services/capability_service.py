@@ -122,6 +122,33 @@ def _definition_map(db: Session) -> dict[str, CapabilityDefinition]:
     return {item.code: item for item in _definitions(db)}
 
 
+def normalize_capability_code(db: Session, value: str | None) -> str | None:
+    """Map a canonical code or human-readable capability name to a code.
+
+    AI-generated route tasks and quiz questions may carry the Chinese display
+    name (for example ``系统设计``) instead of the canonical code
+    (``system_design``). Evidence for an unknown value is silently ignored by
+    ``record_evidence``, so normalize at every write boundary instead of
+    dropping usable evidence.
+    """
+
+    if value is None:
+        return None
+    raw = str(value).strip()
+    if not raw:
+        return None
+    definitions = _definition_map(db)
+    if raw in definitions:
+        return raw
+    lowered = raw.lower().replace("-", "_").replace(" ", "_")
+    if lowered in definitions:
+        return lowered
+    for code, definition in definitions.items():
+        if definition.name == raw:
+            return code
+    return None
+
+
 def _base_weight(source_type: str) -> float:
     return BASE_WEIGHTS.get(source_type, 0.5)
 
@@ -143,9 +170,11 @@ def record_evidence(
     occurred_at: datetime | None = None,
     source_json: dict | None = None,
 ) -> CapabilityEvidence | None:
-    if capability_code not in _definition_map(db):
+    normalized = normalize_capability_code(db, capability_code)
+    if normalized is None:
         logger.warning("ignore evidence for unknown capability %s", capability_code)
         return None
+    capability_code = normalized
     existing = db.scalar(
         select(CapabilityEvidence).where(
             CapabilityEvidence.user_id == user_id,
@@ -177,9 +206,10 @@ def record_evidence(
 
 def _codes_for_submission(db: Session, submission: CodeSubmission) -> list[str]:
     codes = [
-        str(code)
+        normalized
         for code in (submission.capability_codes_json or [])
         if str(code).strip()
+        and (normalized := normalize_capability_code(db, str(code)))
     ]
     if codes:
         return codes
@@ -187,9 +217,10 @@ def _codes_for_submission(db: Session, submission: CodeSubmission) -> list[str]:
         task = db.get(Task, submission.task_id)
         if task is not None and task.capability_tags_json:
             codes = [
-                str(code)
+                normalized
                 for code in task.capability_tags_json
                 if str(code).strip()
+                and (normalized := normalize_capability_code(db, str(code)))
             ]
     return codes or ["engineering"]
 
@@ -282,9 +313,10 @@ def record_engineering_evidence(
     note: str,
 ) -> None:
     codes = [
-        str(code)
+        normalized
         for code in (task.capability_tags_json or [])
         if str(code).strip()
+        and (normalized := normalize_capability_code(db, str(code)))
     ] or ["engineering"]
     for code in codes:
         record_evidence(

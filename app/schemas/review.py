@@ -206,6 +206,8 @@ class ReviewOverviewOut(BaseModel):
     settings_version: int
     intervals: list[int]
     active_session_id: str | None = None
+    knowledge_points: list[KnowledgePointOut] = Field(default_factory=list)
+    question_types: list[str] = Field(default_factory=list)
 
 
 class MistakeListOut(BaseModel):
