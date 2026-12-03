@@ -26,11 +26,11 @@ tmp/
 .acl-recovery/
 tools/
 pip-*/
-storage/
-storage_test/
-storage_dev/
+/storage/
+/storage_test/
+/storage_dev/
 .redis/
-.test-storage-*/
+/.test-storage-*/
 logs/
 *.log
 
